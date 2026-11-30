@@ -1,0 +1,19 @@
+# build output
+dist/
+.output/
+
+# dependencies
+node_modules/
+
+# astro
+.astro/
+
+# generated types
+.DS_Store
+
+# env
+.env
+.env.production
+
+# logs
+npm-debug.log*
