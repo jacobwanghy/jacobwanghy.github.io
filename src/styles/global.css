@@ -165,12 +165,12 @@ ul {
 
 /* the "prev" list on the home page */
 .prev {
-  margin: 0 0 2.4rem;
+  margin: 0 0 1.9rem;
 }
 .prev li {
   position: relative;
   padding-left: 1.1rem;
-  margin-bottom: 0.8rem;
+  margin-bottom: 0;
   color: var(--ink-soft);
 }
 .prev li::before {
