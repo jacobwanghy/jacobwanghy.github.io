@@ -73,11 +73,17 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  /* faint ambient glows so the page feels alive, not flat. very subtle. */
+  background-image:
+    radial-gradient(70% 55% at 88% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
+    radial-gradient(55% 45% at -8% 108%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 62%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: 19px;
-  line-height: 1.62;
+  font-size: 17px;
+  line-height: 1.6;
   letter-spacing: 0.1px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -103,7 +109,7 @@ h3 {
 }
 
 .lead {
-  font-size: 1.12rem;
+  font-size: 1rem;
   margin-bottom: 2rem;
 }
 
@@ -168,8 +174,8 @@ ul {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--accent-2);
-  opacity: 0.8;
+  background: var(--accent);
+  opacity: 0.85;
 }
 
 hr {
@@ -188,6 +194,6 @@ hr {
 
 @media (max-width: 480px) {
   body {
-    font-size: 18px;
+    font-size: 16px;
   }
 }
