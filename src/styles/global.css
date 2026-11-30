@@ -87,7 +87,7 @@ body {
 main {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: clamp(56px, 10vh, 104px) 24px 40px;
+  padding: clamp(40px, 7vh, 72px) 24px 24px;
 }
 
 /* --- typography --------------------------------------------------------- */
