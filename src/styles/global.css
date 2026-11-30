@@ -18,7 +18,7 @@
   --accent-2: #1f7a52; /* green */
   --accent-soft: rgba(79, 70, 229, 0.22);
 
-  --maxw: 640px;
+  --maxw: 720px;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
 }
