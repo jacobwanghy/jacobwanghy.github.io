@@ -117,7 +117,7 @@ h3 {
 
 .lead {
   font-size: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 3.3rem;
 }
 
 .lead strong {
@@ -165,12 +165,12 @@ ul {
 
 /* the "prev" list on the home page */
 .prev {
-  margin: 0 0 1.6rem;
+  margin: 0 0 3.3rem;
 }
 .prev li {
   position: relative;
   padding-left: 1.1rem;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.95rem;
   color: var(--ink-soft);
 }
 .prev li::before {
