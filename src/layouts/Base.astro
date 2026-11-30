@@ -10,12 +10,14 @@ interface Props {
   path?: string;
   /** show the small top nav (hidden on home to keep it clean) */
   nav?: boolean;
+  /** per-page OG image path under /public (defaults to the site card) */
+  ogImage?: string;
 }
 
-const { title, description, path = '/', nav = true } = Astro.props;
+const { title, description, path = '/', nav = true, ogImage = '/og.png' } = Astro.props;
 const site = 'https://jacobwang.space';
 const canonical = site + path;
-const ogImage = site + '/og.png';
+const ogImageUrl = site + ogImage;
 
 const navLinks = [
   { label: 'home', href: '/' },
@@ -43,14 +45,14 @@ const navLinks = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- rss -->
-    <link rel="alternate" type="application/rss+xml" title="jacob wang — writing" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="jacob wang · writing" href="/rss.xml" />
 
     <!-- fonts: one serif, loaded with display=swap to protect LCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

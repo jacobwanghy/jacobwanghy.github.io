@@ -3,9 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  // Build pages for every post (including drafts) so dev + preview can view
-  // them; drafts simply aren't linked from the published index.
-  const posts = await getCollection('writing');
+  // In dev, build every post (so drafts are previewable). In the production
+  // build, drafts get no page at all, so they are truly unpublished.
+  const posts = (await getCollection('writing')).filter(
+    (p) => import.meta.env.DEV || !p.data.draft,
+  );
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -20,9 +22,10 @@ const fmt = (d: Date) =>
 ---
 
 <Base
-  title={`${post.data.title} — jacob wang`}
+  title={`${post.data.title} · jacob wang`}
   description={post.data.description ?? post.data.title}
   path={`/writing/${post.id}`}
+  ogImage={post.data.image}
 >
   <main>
     <article class="prose">

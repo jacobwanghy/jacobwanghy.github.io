@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   return rss({
-    title: 'jacob wang — writing',
+    title: 'jacob wang · writing',
     description: 'essays on selling AI into regulated markets, grid flexibility, and research.',
     site: context.site ?? 'https://jacobwang.space',
     items: posts.map((p) => ({

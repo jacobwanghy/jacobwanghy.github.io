@@ -8,6 +8,8 @@ const writing = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     description: z.string().optional(),
+    // optional per-post OG image path (under /public), e.g. /og-forever.png
+    image: z.string().optional(),
     // drafts are hidden from the published index + RSS, visible in `astro dev`
     draft: z.boolean().default(false),
   }),

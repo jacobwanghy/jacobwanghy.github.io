@@ -1,0 +1,19 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g1" cx="80%" cy="8%" r="78%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="8%" cy="100%" r="72%">
+      <stop offset="0%" stop-color="#1f7a52" stop-opacity="0.15"/>
+      <stop offset="55%" stop-color="#1f7a52" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0b0f17"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+
+  <text x="600" y="332" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="150" font-weight="500" fill="#e9edf3">forever</text>
+  <text x="600" y="398" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="21" letter-spacing="1" fill="#868d98">jacobwang.space  ·  writing</text>
+</svg>

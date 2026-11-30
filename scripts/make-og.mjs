@@ -1,10 +1,10 @@
 /*
- * make-og.mjs — rasterise scripts/og.svg to public/og.png (1200x630).
+ * make-og.mjs — rasterise the OG SVGs in scripts/ to public/*.png (1200x630).
  *
- * Regenerate after editing og.svg:
+ * Regenerate after editing any og*.svg:
  *   npm i -D sharp && node scripts/make-og.mjs
- * sharp is intentionally NOT a committed dependency (it is a heavy native
- * module needed only to produce this one static asset).
+ * sharp is intentionally NOT a committed dependency (heavy native module needed
+ * only to produce these static assets).
  */
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
@@ -12,12 +12,15 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const svg = readFileSync(join(here, 'og.svg'));
-const out = join(here, '..', 'public', 'og.png');
+const pub = join(here, '..', 'public');
 
-await sharp(svg, { density: 160 })
-  .resize(1200, 630)
-  .png()
-  .toFile(out);
+const cards = [
+  { svg: 'og.svg', png: 'og.png' },
+  { svg: 'og-forever.svg', png: 'og-forever.png' },
+];
 
-console.log('wrote', out);
+for (const { svg, png } of cards) {
+  const buf = readFileSync(join(here, svg));
+  await sharp(buf, { density: 160 }).resize(1200, 630).png().toFile(join(pub, png));
+  console.log('wrote', join('public', png));
+}
