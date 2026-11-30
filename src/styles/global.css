@@ -21,6 +21,7 @@
   --maxw: 720px;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+  --texture: url('/texture-light.svg');
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +35,7 @@
     --accent: #8a90ff;
     --accent-2: #43d58a;
     --accent-soft: rgba(138, 144, 255, 0.28);
+    --texture: url('/texture-dark.svg');
   }
 }
 
@@ -49,6 +51,7 @@
   --accent: #8a90ff;
   --accent-2: #43d58a;
   --accent-soft: rgba(138, 144, 255, 0.28);
+  --texture: url('/texture-dark.svg');
 }
 :root[data-theme='light'] {
   --bg: #fafcfc;
@@ -60,6 +63,7 @@
   --accent: #4f46e5;
   --accent-2: #1f7a52;
   --accent-soft: rgba(79, 70, 229, 0.22);
+  --texture: url('/texture-light.svg');
 }
 
 * {
@@ -76,8 +80,11 @@ body {
   background-color: var(--bg);
   /* faint ambient glows so the page feels alive, not flat. very subtle. */
   background-image:
+    var(--texture),
     radial-gradient(70% 55% at 88% -8%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
     radial-gradient(55% 45% at -8% 108%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 62%);
+  background-size: cover, 100% 100%, 100% 100%;
+  background-position: center center, center, center;
   background-attachment: fixed;
   background-repeat: no-repeat;
   color: var(--ink);
