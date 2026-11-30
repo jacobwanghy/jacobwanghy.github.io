@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Placeholder content — Jacob edits this each month. (nownownow.com style page.)
+const updated = 'november 2026';
+---
+
+<Base
+  title="now — jacob wang"
+  description="what jacob wang is focused on right now."
+  path="/now"
+>
+  <main>
+    <p class="label">/now</p>
+    <h1 class="page-title">now</h1>
+    <p class="muted updated">last updated {updated}</p>
+
+    <ul class="prev">
+      <li>building something new with luke and belle. still stealth.</li>
+      <li>
+        shipping <a href="/builds">headroom</a>: a public demo for where flexible AI-data-center loads
+        can connect to the grid.
+      </li>
+      <li>open-sourcing <a href="/builds">hist-ocr</a>, a rebuild of the historical-data tool from my NUS research.</li>
+      <li>finishing three essays in <a href="/writing">writing</a>.</li>
+      <li>heading to penn M&amp;T (wharton + cs) in 2028.</li>
+    </ul>
+
+    <p class="muted note">
+      this is a <a href="https://nownownow.com/about" target="_blank" rel="noopener">now page</a>. it
+      says what i'm focused on at this point in my life.
+    </p>
+  </main>
+</Base>
+
+<style>
+  .page-title {
+    font-size: 1.5rem;
+    margin: 0.2rem 0 0.3rem;
+  }
+  .updated {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    margin-bottom: 1.8rem;
+  }
+  .note {
+    font-size: 0.88rem;
+    margin-top: 2rem;
+  }
+</style>

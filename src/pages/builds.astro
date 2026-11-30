@@ -1,0 +1,191 @@
+---
+import Base from '../layouts/Base.astro';
+
+// One entry per project. `year` is omitted where I don't have a confident date
+// (better blank than invented). `result` is a single concrete outcome.
+interface Build {
+  name: string;
+  year?: string;
+  desc: string;
+  result?: string;
+  links?: { label: string; href: string }[];
+}
+
+const groups: { title: string; items: Build[] }[] = [
+  {
+    title: 'now',
+    items: [
+      {
+        name: 'headroom',
+        year: '2026',
+        desc: 'for an AI-data-center load that can flex a few hours a year, where on the grid can it connect, how fast, and at what curtailment.',
+        result: 'open demo, built on my IEEE flexible-connection method.',
+        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/headroom' }],
+      },
+      {
+        name: 'hist-ocr',
+        year: '2026',
+        desc: 'turns scanned historical statistical tables into clean, validated CSVs, checking rows and columns against printed totals.',
+        result: 'open-source rebuild of the tool i wrote at 13 for research at NUS.',
+        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/hist-ocr' }],
+      },
+    ],
+  },
+  {
+    title: 'startups',
+    items: [
+      {
+        name: 'solvere',
+        desc: 'compliance training films for MAS-regulated financial institutions.',
+        result: '15 FIs, $300k pre-seed.',
+        links: [{ label: 'solvere.sg', href: 'https://solvere.sg' }],
+      },
+      {
+        name: 'dronaqua',
+        desc: 'solar-powered drones that detect and treat PFAS in water.',
+        result: 'utility patent, $30k+ in grants, built with NUS and PUB.',
+      },
+    ],
+  },
+  {
+    title: 'research',
+    items: [
+      {
+        name: 'flexible-load-hc',
+        desc: 'hosting-capacity gains and curtailment burden of flexible connections for large medium-voltage loads.',
+        result: 'IEEE PES GM 2027 (submitted).',
+        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/flexible-load-hc' }],
+      },
+      {
+        name: 'cherenkov detector',
+        year: '2025',
+        desc: 'a Cherenkov particle detector designed for CERN Beamline for Schools.',
+        result: 'CERN BL4S 2025.',
+      },
+      {
+        name: 'neutron spallation analysis',
+        year: '2024',
+        desc: 'analysis of neutron spallation for CERN Beamline for Schools.',
+        result: 'published on INSPIRE-HEP.',
+        links: [
+          { label: 'inspirehep', href: 'https://inspirehep.net/literature/2788078' },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'other',
+    items: [
+      {
+        name: 'singapore junior water prize',
+        desc: 'co-founded.',
+      },
+    ],
+  },
+];
+---
+
+<Base
+  title="builds — jacob wang"
+  description="other things jacob wang has built: headroom, hist-ocr, solvere, dronaqua, and research across grids and particle physics."
+  path="/builds"
+>
+  <main>
+    <p class="label">other things i've built</p>
+    <h1 class="page-title">builds</h1>
+
+    {
+      groups.map((g) => (
+        <section class="group">
+          <h2 class="group-title">{g.title}</h2>
+          <ul class="builds">
+            {g.items.map((b) => (
+              <li class="build">
+                <div class="build-head">
+                  <span class="name">{b.name}</span>
+                  {b.year && <span class="year">{b.year}</span>}
+                </div>
+                <p class="desc">{b.desc}</p>
+                {b.result && <p class="result">{b.result}</p>}
+                {b.links && b.links.length > 0 && (
+                  <p class="links">
+                    {b.links.map((l, i) => (
+                      <>
+                        {i > 0 && <span class="sep">·</span>}
+                        <a href={l.href} target="_blank" rel="noopener">
+                          {l.label}
+                        </a>
+                      </>
+                    ))}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+</Base>
+
+<style>
+  .page-title {
+    font-size: 1.5rem;
+    margin: 0.2rem 0 2.4rem;
+  }
+  .group {
+    margin-bottom: 2.6rem;
+  }
+  .group-title {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--accent-2);
+    margin-bottom: 1rem;
+  }
+  .builds {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .build-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .name {
+    font-weight: 600;
+  }
+  .year {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .desc {
+    margin: 0.2rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+  }
+  .result {
+    margin: 0.25rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .links {
+    margin: 0.4rem 0 0;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+  }
+  .links a {
+    border-bottom: none;
+    color: var(--muted);
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+  .sep {
+    margin: 0 0.5rem;
+    color: var(--rule);
+  }
+</style>

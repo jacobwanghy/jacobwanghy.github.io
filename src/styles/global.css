@@ -1,0 +1,193 @@
+/*
+ * global.css — design tokens + base typography for jacobwang.space
+ *
+ * Text-first, single column, generous whitespace. One serif (Newsreader) for
+ * body, system monospace for small labels/captions. Light near-white default,
+ * tasteful dark via prefers-color-scheme. Lowercase voice lives in the markup.
+ */
+
+:root {
+  /* light */
+  --bg: #fafcfc;
+  --bg-soft: #f1f5f3;
+  --ink: #15181c;
+  --ink-soft: #3a3f45;
+  --muted: #6a6e68;
+  --rule: #e4e8e2;
+  --accent: #4f46e5; /* indigo */
+  --accent-2: #1f7a52; /* green */
+  --accent-soft: rgba(79, 70, 229, 0.22);
+
+  --maxw: 640px;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SFMono-Regular', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0f17;
+    --bg-soft: #131a26;
+    --ink: #e9edf3;
+    --ink-soft: #c3c9d2;
+    --muted: #868d98;
+    --rule: #1d2432;
+    --accent: #8a90ff;
+    --accent-2: #43d58a;
+    --accent-soft: rgba(138, 144, 255, 0.28);
+  }
+}
+
+/* Allow a manual override via <html data-theme> (used by the theme-aware hero
+   and any future toggle); mirrors the media query above. */
+:root[data-theme='dark'] {
+  --bg: #0b0f17;
+  --bg-soft: #131a26;
+  --ink: #e9edf3;
+  --ink-soft: #c3c9d2;
+  --muted: #868d98;
+  --rule: #1d2432;
+  --accent: #8a90ff;
+  --accent-2: #43d58a;
+  --accent-soft: rgba(138, 144, 255, 0.28);
+}
+:root[data-theme='light'] {
+  --bg: #fafcfc;
+  --bg-soft: #f1f5f3;
+  --ink: #15181c;
+  --ink-soft: #3a3f45;
+  --muted: #6a6e68;
+  --rule: #e4e8e2;
+  --accent: #4f46e5;
+  --accent-2: #1f7a52;
+  --accent-soft: rgba(79, 70, 229, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.62;
+  letter-spacing: 0.1px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+main {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(56px, 10vh, 104px) 24px 40px;
+}
+
+/* --- typography --------------------------------------------------------- */
+p {
+  margin: 0 0 1.2rem;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.lead {
+  font-size: 1.12rem;
+  margin-bottom: 2rem;
+}
+
+.lead strong {
+  font-weight: 600;
+}
+
+/* small mono label, e.g. section kickers and fig captions */
+.label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--muted);
+}
+
+.fig {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* --- links -------------------------------------------------------------- */
+a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* --- lists -------------------------------------------------------------- */
+ul {
+  list-style: none;
+}
+
+/* the "prev" list on the home page */
+.prev {
+  margin: 0 0 1.6rem;
+}
+.prev li {
+  position: relative;
+  padding-left: 1.1rem;
+  margin-bottom: 0.7rem;
+  color: var(--ink-soft);
+}
+.prev li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  opacity: 0.8;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 2.4rem 0;
+}
+
+/* --- utility ------------------------------------------------------------ */
+.muted {
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--mono);
+}
+
+@media (max-width: 480px) {
+  body {
+    font-size: 18px;
+  }
+}

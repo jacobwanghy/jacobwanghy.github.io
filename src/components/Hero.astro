@@ -1,0 +1,49 @@
+---
+// Hero.astro — the homepage centrepiece: the voronoi coverage animation with
+// an italic mono caption in the references' "fig. 1" style. The canvas is
+// theme-aware and pauses off-screen (handled by the hero engine).
+---
+
+<figure class="hero">
+  <div class="hero-frame">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  </div>
+  <figcaption class="fig">fig. 1 — voronoi coverage, 24 drones</figcaption>
+</figure>
+
+<style>
+  .hero {
+    margin: 0 0 2.6rem;
+  }
+  .hero-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    /* feather the edges so the animation dissolves into the page rather than
+       sitting in a hard box, echoing how the reference heroes fade out */
+    -webkit-mask-image: radial-gradient(130% 120% at 50% 45%, #000 60%, transparent 100%);
+    mask-image: radial-gradient(130% 120% at 50% 45%, #000 60%, transparent 100%);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+  figcaption {
+    margin-top: 0.3rem;
+    text-align: center;
+  }
+  @media (max-width: 480px) {
+    .hero-frame {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>
+
+<script>
+  import { mountHero } from '../scripts/heroes/engine';
+  import { voronoiHero } from '../scripts/heroes/voronoi';
+
+  const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+  if (canvas) mountHero(canvas, voronoiHero);
+</script>

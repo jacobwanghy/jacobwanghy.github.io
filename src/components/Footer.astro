@@ -1,0 +1,46 @@
+---
+// Footer.astro — contact row separated by middle dots, on every page.
+const links = [
+  { label: 'email', href: 'mailto:jacob.wang@solvere.sg' },
+  { label: 'github', href: 'https://github.com/jacobwanghy' },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/jacobwanghy/' },
+  { label: 'x', href: 'https://x.com/jacobwanghy' },
+];
+---
+
+<footer class="site-footer">
+  {
+    links.map((l, i) => (
+      <>
+        {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+        <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+          {l.label}
+        </a>
+      </>
+    ))
+  }
+</footer>
+
+<style>
+  .site-footer {
+    max-width: var(--maxw);
+    margin: 3.5rem auto 0;
+    padding: 1.6rem 24px 3rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+  }
+  .site-footer a {
+    border-bottom: none;
+    color: var(--muted);
+  }
+  .site-footer a:hover {
+    color: var(--accent);
+  }
+  .dot {
+    margin: 0 0.55rem;
+    color: var(--rule);
+  }
+</style>

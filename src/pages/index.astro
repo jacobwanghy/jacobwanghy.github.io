@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+
+const title = 'jacob wang';
+const description =
+  'jacob wang. building something new. previously solvere, dronaqua, and research at NUS, MIT and Dymon Asia.';
+---
+
+<Base title={title} description={description} path="/" nav={false}>
+  <main>
+    <Hero />
+
+    <p class="lead">
+      hey, i'm jacob. i'm building something new with my brother luke and belle.
+      <span class="muted">(still stealth, more soon.)</span>
+    </p>
+
+    <p class="label">prev</p>
+    <ul class="prev">
+      <li>
+        founded <a href="https://solvere.sg" target="_blank" rel="noopener">solvere</a>: compliance
+        training films for MAS-regulated financial institutions. 15 FIs, $300k pre-seed.
+      </li>
+      <li>
+        built dronaqua: solar-powered drones that detect and treat PFAS in water. utility patent,
+        $30k+ in grants, built with NUS and PUB.
+      </li>
+      <li>
+        research at NUS (160 years of US state-level macro data; presented at NBER), MIT (long-short
+        strategy on text data) and Dymon Asia (systematic macro signals).
+      </li>
+      <li>
+        wrote papers on <a href="/builds">flexible grid connections</a> (IEEE PES GM 2027, submitted)
+        and two particle detectors (CERN Beamline for Schools).
+      </li>
+      <li>USAMO qualifier, 1st in Asia on the AMC 12A, perfect score UKMT Senior.</li>
+    </ul>
+
+    <p>
+      i believe the most valuable problems are the unglamorous ones: hiding in regulation,
+      infrastructure, and old data.
+    </p>
+
+    <p class="muted">penn M&amp;T (wharton + cs) from 2028. 1752vc venture fellow.</p>
+
+    <hr />
+
+    <p class="more">
+      <a href="/writing">writing</a> &nbsp;·&nbsp; <a href="/builds">other things i've built</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .more {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+  }
+  .more a {
+    border-bottom-color: var(--accent-soft);
+  }
+</style>

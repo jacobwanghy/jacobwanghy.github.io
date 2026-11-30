@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+// Drafts show in `astro dev` (so Jacob can read/finish them) but are hidden
+// from the published build.
+const posts = (await getCollection('writing'))
+  .filter((p) => import.meta.env.DEV || !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<Base
+  title="writing — jacob wang"
+  description="essays by jacob wang on selling AI into regulated markets, grid flexibility, and research."
+  path="/writing"
+>
+  <main>
+    <p class="label">writing</p>
+    <h1 class="page-title">writing</h1>
+
+    {
+      posts.length === 0 ? (
+        <p class="muted">nothing published yet. more soon.</p>
+      ) : (
+        <ul class="posts">
+          {posts.map((p) => (
+            <li class="post">
+              <a class="post-link" href={`/writing/${p.id}`}>
+                <span class="post-date mono">{fmt(p.data.date)}</span>
+                <span class="post-title">
+                  {p.data.title}
+                  {p.data.draft && <span class="draft-tag">draft</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+</Base>
+
+<style>
+  .page-title {
+    font-size: 1.5rem;
+    margin: 0.2rem 0 2rem;
+  }
+  .posts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .post-link {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    border-bottom: none;
+  }
+  .post-link:hover .post-title {
+    color: var(--accent);
+  }
+  .post-date {
+    flex: 0 0 auto;
+    width: 6.5rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .post-title {
+    transition: color 0.15s ease;
+  }
+  .draft-tag {
+    margin-left: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1px 5px;
+    vertical-align: middle;
+  }
+  @media (max-width: 480px) {
+    .post-link {
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+  }
+</style>

@@ -1,0 +1,32 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g1" cx="82%" cy="12%" r="70%">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#4f46e5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="8%" cy="98%" r="70%">
+      <stop offset="0%" stop-color="#1f7a52" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#1f7a52" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#e9edf3" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#0b0f17"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+
+  <text x="88" y="120" font-family="ui-monospace, Menlo, monospace" font-size="20" letter-spacing="1" fill="#868d98">jacobwang.space</text>
+
+  <text x="82" y="300" font-family="Georgia, 'Times New Roman', serif" font-size="110" font-weight="500" fill="#e9edf3">jacob wang</text>
+
+  <text x="88" y="374" font-family="Georgia, serif" font-size="34" fill="#c3c9d2">building something new. previously <tspan font-weight="700" fill="#e9edf3">solvere</tspan>,</text>
+  <text x="88" y="418" font-family="Georgia, serif" font-size="34" fill="#c3c9d2"><tspan font-weight="700" fill="#e9edf3">dronaqua</tspan>, and research at <tspan font-weight="700" fill="#e9edf3">NUS</tspan>, <tspan font-weight="700" fill="#e9edf3">MIT</tspan> and <tspan font-weight="700" fill="#e9edf3">Dymon Asia</tspan>.</text>
+
+  <line x1="88" y1="486" x2="1112" y2="486" stroke="#e9edf3" stroke-opacity="0.12" stroke-width="1"/>
+
+  <text x="88" y="548" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#868d98"><tspan fill="#43d58a">grids</tspan>  ·  particle physics  ·  historical data  ·  regulated AI</text>
+  <text x="1112" y="548" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="22" fill="#868d98">penn m&amp;t '28</text>
+</svg>
