@@ -1,0 +1,125 @@
+---
+// hero-lab.astro — internal preview page for choosing a hero animation.
+// Not linked from the site; just a place to compare the three prototypes.
+const heroes = [
+  {
+    id: 'voronoi',
+    caption: 'fig. 1 — voronoi coverage, 24 drones',
+    note: 'drones spread to cover water evenly (Lloyd coverage control). move your cursor over it: the swarm migrates toward you.',
+  },
+  {
+    id: 'cherenkov',
+    caption: 'fig. 1 — cherenkov cones, n = 1.00 / 1.33 / 1.50',
+    note: 'particles fall through three media and radiate at the real Cherenkov angle. vacuum (n=1.00) stays dark. click to fire a particle.',
+  },
+  {
+    id: 'headroom',
+    caption: 'fig. 1 — feeder headroom, 300 MW query',
+    note: 'load pulses along feeders; green nodes can accept a 300 MW load. hover a node for its exact headroom.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hero lab — jacob wang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #fafcfc;
+        --ink: #15181c;
+        --muted: #6a6e68;
+        --rule: #e4e8e2;
+      }
+      html[data-theme='dark'] {
+        --bg: #0b0f17;
+        --ink: #e9edf3;
+        --muted: #8a8f98;
+        --rule: #1c2230;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 18px;
+        line-height: 1.6;
+        padding: 56px 24px 96px;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; }
+      header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 40px; }
+      h1 { font-weight: 500; font-size: 1.4rem; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; letter-spacing: 0.04em; }
+      button {
+        font-family: ui-monospace, Menlo, monospace; font-size: 0.72rem;
+        background: none; color: var(--muted); border: 1px solid var(--rule);
+        padding: 6px 12px; border-radius: 4px; cursor: pointer;
+      }
+      button:hover { color: var(--ink); border-color: var(--ink); }
+      figure { margin: 0 0 64px; }
+      .frame {
+        width: 100%; aspect-ratio: 16 / 7; border: 1px solid var(--rule);
+        border-radius: 6px; overflow: hidden; background: var(--bg);
+      }
+      canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+      figcaption { margin-top: 12px; color: var(--muted); font-style: italic; }
+      figcaption .mono { font-style: normal; display: block; margin-bottom: 4px; color: var(--ink); opacity: 0.8; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>hero lab</h1>
+        <button id="theme">toggle theme</button>
+      </header>
+
+      {
+        heroes.map((h) => (
+          <figure>
+            <div class="frame">
+              <canvas data-hero={h.id}></canvas>
+            </div>
+            <figcaption>
+              <span class="mono">{h.caption}</span>
+              {h.note}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+    <script>
+      import { mountHero } from '../scripts/heroes/engine';
+      import { voronoiHero } from '../scripts/heroes/voronoi';
+      import { cherenkovHero } from '../scripts/heroes/cherenkov';
+      import { headroomHero } from '../scripts/heroes/headroom';
+
+      const factories = {
+        voronoi: voronoiHero,
+        cherenkov: cherenkovHero,
+        headroom: headroomHero,
+      } as const;
+
+      document.querySelectorAll<HTMLCanvasElement>('canvas[data-hero]').forEach((canvas) => {
+        const id = canvas.dataset.hero as keyof typeof factories;
+        const factory = factories[id];
+        if (factory) mountHero(canvas, factory);
+      });
+
+      const btn = document.getElementById('theme');
+      btn?.addEventListener('click', () => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+    </script>
+  </body>
+</html>
