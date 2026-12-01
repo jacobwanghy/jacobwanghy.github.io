@@ -17,6 +17,8 @@ const pub = join(here, '..', 'public');
 const cards = [
   { svg: 'og.svg', png: 'og.png' },
   { svg: 'og-forever.svg', png: 'og-forever.png' },
+  { svg: 'og-staying-confused.svg', png: 'og-staying-confused.png' },
+  { svg: 'og-the-hundred-year-flood.svg', png: 'og-the-hundred-year-flood.png' },
 ];
 
 for (const { svg, png } of cards) {
