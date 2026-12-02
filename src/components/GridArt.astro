@@ -1,16 +1,21 @@
 ---
-// GridArt.astro — the homepage hero: a halftone-ASCII photograph of the power grid
-// at dusk, transmission towers along the horizon — "where compute meets the grid".
-// SSR paints the still image (also the no-JS / reduced-motion state); the client
-// re-shades it so a soft pulse of current drifts through, and the cursor lights it
-// up. Click to pause. Edges fade out with a CSS mask so it dissolves into the page.
-import { staticFrame } from '../scripts/heroes/grid';
+// GridArt.astro — the homepage hero: a flexible grid connection, drawn. A scrolling,
+// block-filled demand curve meets a capacity ceiling; demand above the ceiling is
+// curtailed, shed as sparks of energy. Two stacked layers: delivered energy (solid,
+// grey) and curtailed energy + ceiling (sparks, green accent). Move the cursor to
+// raise/lower the ceiling and curtailment grows or vanishes; click to pause. SSR
+// paints the still frame (also the no-JS / prefers-reduced-motion state).
+import { staticDeliver, staticCurtail } from '../scripts/heroes/curtail';
 
-const initial = staticFrame();
+const deliver = staticDeliver();
+const curtail = staticCurtail();
 ---
 
-<figure class="grid-art" data-grid aria-hidden="true">
-  <pre class="halftone">{initial}</pre>
+<figure class="grid-art" data-curtail aria-hidden="true">
+  <div class="stack">
+    <pre class="deliver">{deliver}</pre>
+    <pre class="curtail">{curtail}</pre>
+  </div>
 </figure>
 
 <style>
@@ -18,46 +23,54 @@ const initial = staticFrame();
     margin: 0.5rem 0 2.6rem;
     cursor: pointer;
   }
-  .halftone {
-    font-family: var(--mono);
-    font-size: clamp(5px, 1.5vw, 10px);
-    line-height: 1.12;
-    white-space: pre;
-    margin: 0 auto;
+  .stack {
+    position: relative;
     width: fit-content;
     max-width: 100%;
+    margin: 0 auto;
     overflow: hidden;
-    letter-spacing: 0.02em;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .deliver,
+  .curtail {
+    font-family: var(--mono);
+    font-size: clamp(5px, 1.42vw, 10px);
+    line-height: 1;
+    white-space: pre;
+    margin: 0;
+    letter-spacing: 0;
+  }
+  .deliver {
     color: var(--muted);
-    opacity: 0.82;
-    /* soften the edges so it dissolves into the page like the reference heroes */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
-      linear-gradient(180deg, transparent, #000 14%, #000 88%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
-      linear-gradient(180deg, transparent, #000 14%, #000 88%, transparent);
-    mask-composite: intersect;
+    opacity: 0.78;
+  }
+  .curtail {
+    position: absolute;
+    inset: 0;
+    color: var(--accent-2); /* green: the energy being shed */
   }
 </style>
 
 <script>
-  import { frame, COLS, ROWS } from '../scripts/heroes/grid';
+  import { frameDeliver, frameCurtail, COLS, ROWS, DEFAULT_CAP } from '../scripts/heroes/curtail';
 
-  const STEP = 1000 / 30; // cap at 30fps
+  const STEP = 1000 / 30;
 
-  document.querySelectorAll<HTMLElement>('[data-grid]').forEach((fig) => {
-    const pre = fig.querySelector<HTMLPreElement>('.halftone');
-    if (!pre) return;
+  document.querySelectorAll<HTMLElement>('[data-curtail]').forEach((fig) => {
+    const dEl = fig.querySelector<HTMLPreElement>('.deliver');
+    const cEl = fig.querySelector<HTMLPreElement>('.curtail');
+    if (!dEl || !cEl) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) return; // keep the static SSR image
+    if (reduce.matches) return; // keep the static SSR frame
 
     let t = 0;
     let last = 0;
     let playing = true;
     let visible = true;
-    let mx = -1;
-    let my = -1;
+    let cap = DEFAULT_CAP;
+    let targetCap = DEFAULT_CAP;
 
     const tick = (now: number) => {
       requestAnimationFrame(tick);
@@ -66,9 +79,12 @@ const initial = staticFrame();
         return;
       }
       if (now - last < STEP) return;
-      t += (now - last) / 1000;
+      const dt = (now - last) / 1000;
       last = now;
-      pre.textContent = frame(t, mx, my);
+      t += dt;
+      cap += (targetCap - cap) * 0.12; // ease the ceiling toward the cursor
+      dEl.textContent = frameDeliver(t, cap);
+      cEl.textContent = frameCurtail(t, cap);
     };
 
     const io = new IntersectionObserver((es) => (visible = es[0].isIntersecting), { threshold: 0.01 });
@@ -79,15 +95,16 @@ const initial = staticFrame();
       fig.style.opacity = playing ? '' : '0.6';
     });
     fig.addEventListener('pointermove', (e) => {
-      const r = pre.getBoundingClientRect();
-      mx = ((e.clientX - r.left) / r.width) * COLS;
-      my = ((e.clientY - r.top) / r.height) * ROWS;
+      const r = fig.getBoundingClientRect();
+      const frac = 1 - (e.clientY - r.top) / r.height; // top = high ceiling
+      targetCap = Math.max(0.28, Math.min(0.88, frac));
     });
     fig.addEventListener('pointerleave', () => {
-      mx = -1;
-      my = -1;
+      targetCap = DEFAULT_CAP;
     });
 
+    void COLS;
+    void ROWS;
     requestAnimationFrame(tick);
   });
 </script>
