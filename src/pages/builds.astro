@@ -122,7 +122,7 @@ const groups: { title: string; items: Build[] }[] = [
 
     {
       groups.map((g) => (
-        <section class="group">
+        <section class="group" id={g.title}>
           <h2 class="group-title">{g.title}</h2>
           <ul class="builds">
             {g.items.map((b) => (
@@ -161,6 +161,7 @@ const groups: { title: string; items: Build[] }[] = [
   }
   .group {
     margin-bottom: 2.6rem;
+    scroll-margin-top: 90px;
   }
   .group-title {
     font-family: var(--mono);
