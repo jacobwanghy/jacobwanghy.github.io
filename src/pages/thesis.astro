@@ -17,23 +17,55 @@ import Base from '../layouts/Base.astro';
       curtailable connection can add, and how many hours of curtailment that really costs.
     </p>
 
-    <p class="paper">
-      Hosting Capacity Gains and Curtailment Burden of Flexible Connections for Large Medium-Voltage
-      Loads<br />
-      <span class="muted">Heng Yao (Jacob) Wang, Heng Yu (Luke) Wang</span><br />
-      Preprint ·
-      <a href="/papers/flexible-connections-hosting-capacity.pdf" target="_blank" rel="noopener">PDF</a>
-    </p>
+    <div class="paper">
+      <p class="row">
+        <span class="k">Paper:</span> Hosting Capacity Gains and Curtailment Burden of Flexible
+        Connections for Large Medium-Voltage Loads
+      </p>
+      <p class="row">
+        <span class="k">Authors:</span> Heng Yao (Jacob) Wang, Heng Yu (Luke) Wang
+      </p>
+      <p class="row">
+        Preprint ·
+        <a href="/papers/flexible-connections-hosting-capacity.pdf" target="_blank" rel="noopener"
+          >PDF</a
+        >
+      </p>
+    </div>
   </main>
 </Base>
 
 <style>
+  main {
+    padding-top: 0.4rem;
+  }
   .page-title {
-    font-size: 1.5rem;
-    margin: 0.2rem 0 0.9rem;
+    font-size: 1.6rem;
+    letter-spacing: -0.01em;
+    margin: 0.3rem 0 1.6rem;
+  }
+  .lead {
+    line-height: 1.85;
+    max-width: 58ch;
+    margin: 0 0 2.8rem;
   }
   .paper {
-    margin-top: 2rem;
+    max-width: 58ch;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--rule);
+  }
+  .paper .row {
+    margin: 0 0 0.85rem;
     line-height: 1.7;
+  }
+  .paper .row:last-child {
+    margin-bottom: 0;
+  }
+  .paper .k {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-right: 0.35rem;
   }
 </style>

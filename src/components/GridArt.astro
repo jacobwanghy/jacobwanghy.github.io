@@ -1,14 +1,19 @@
 ---
-// GridArt.astro — the homepage hero: an animated ASCII flow field ("where compute
-// meets the grid"). The initial frame is rendered server-side so there is content
-// without JS and no layout shift; the client script animates it (and honors
-// prefers-reduced-motion by leaving the static frame in place).
+// GridArt.astro — the homepage hero: an animated ASCII scene of what we build.
+// Power flows along transmission corridors into an AI data center and is curtailed
+// at peak demand. The first frame is server-rendered (works without JS, no layout
+// shift); the client script animates it, senses the cursor, and toggles pause on
+// click. Honors prefers-reduced-motion by leaving the static frame in place.
 import { frame } from '../scripts/heroes/flow';
-const initial = frame(0.6);
+const initial = frame(0.4);
 ---
 
-<figure class="grid-art" aria-hidden="true">
-  <pre data-ascii>{initial}</pre>
+<figure class="grid-art">
+  <pre data-ascii aria-hidden="true" title="click to pause, hover to probe the grid">{initial}</pre>
+  <figcaption class="fig">
+    a flexible AI data-center load on the grid: power flows in, and is curtailed at peak demand.
+    click to pause, hover to probe.
+  </figcaption>
 </figure>
 
 <script>
@@ -18,69 +23,90 @@ const initial = frame(0.6);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (pre && !reduce) {
-    const start = performance.now();
-    let last = 0;
+    const COLS = 108;
+    const ROWS = 24;
+    let t = 0;
+    let last = performance.now();
+    let paused = false;
     let visible = true;
-    let running = false;
+    let mx = -1;
+    let my = -1;
 
     const loop = (now: number) => {
-      if (!visible) {
-        running = false;
-        return;
-      }
-      if (now - last > 33) {
-        // ~30 fps
-        pre.textContent = frame((now - start) / 1000);
-        last = now;
-      }
       requestAnimationFrame(loop);
+      if (!visible) return;
+      if (now - last < 33) return; // ~30 fps
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!paused) t += dt;
+      pre.textContent = frame(t, mx, my);
     };
 
-    const kick = () => {
-      if (!running && visible) {
-        running = true;
-        requestAnimationFrame(loop);
-      }
-    };
+    pre.addEventListener('pointermove', (e) => {
+      const r = pre.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / r.width) * COLS;
+      my = ((e.clientY - r.top) / r.height) * ROWS;
+    });
+    pre.addEventListener('pointerleave', () => {
+      mx = -1;
+      my = -1;
+    });
+    pre.addEventListener('click', () => {
+      paused = !paused;
+      pre.parentElement?.classList.toggle('paused', paused);
+    });
 
-    // only animate while the hero is on screen
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
-      kick();
     }).observe(pre);
 
-    kick();
+    requestAnimationFrame(loop);
   }
 </script>
 
 <style>
   .grid-art {
-    margin: 0.5rem 0 2.6rem;
+    margin: 0.5rem 0 2.4rem;
   }
   pre {
     font-family: var(--mono);
-    font-size: clamp(5px, 1.35vw, 10px);
-    line-height: 1.12;
+    font-size: clamp(4.5px, 1.25vw, 9.5px);
+    line-height: 1.1;
     white-space: pre;
     margin: 0 auto;
     width: fit-content;
     max-width: 100%;
     overflow: hidden;
-    letter-spacing: 0.04em;
-    /* colored ink: indigo at top, settling to muted, a touch of green at the base */
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    /* colored ink: indigo settling to muted, a touch of green */
     color: var(--muted);
-    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 55%, var(--accent-2) 100%);
+    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 58%, var(--accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 10px var(--accent-soft);
-    /* dissolve the edges so the field floats on the page */
-    -webkit-mask-image: radial-gradient(125% 135% at 50% 45%, #000 58%, transparent 100%);
-    mask-image: radial-gradient(125% 135% at 50% 45%, #000 58%, transparent 100%);
+    text-shadow: 0 0 9px var(--accent-soft);
+    /* gentle vertical fade only, so the data center on the right stays visible */
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    transition: opacity 0.3s ease;
+  }
+  .grid-art.paused pre {
+    opacity: 0.72;
+  }
+  .fig {
+    text-align: center;
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+    color: var(--muted);
   }
   @media (prefers-reduced-motion: reduce) {
     pre {
+      cursor: default;
       text-shadow: none;
+    }
+    .fig {
+      /* no interactivity hint when motion is reduced */
     }
   }
 </style>
