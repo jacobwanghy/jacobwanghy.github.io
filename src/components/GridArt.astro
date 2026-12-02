@@ -1,108 +1,162 @@
 ---
-// GridArt.astro — the homepage hero: the word BALLAST charging up. A glowing front
-// of current sweeps left to right, filling the bold halftone letters with energy,
-// holds them lit, then discharges to a steady glow and refills — a nod to what a
-// ballast does, steady power. The letterforms stay crisp and legible; the motion is
-// the art. SSR paints a fully charged frame so it reads with JS off; the client
-// animates it, pauses when scrolled away or clicked, and leans toward the cursor.
-// Under prefers-reduced-motion it holds the charged frame, still.
-import { frame } from '../scripts/heroes/flow';
+// GridArt.astro — the homepage hero: a load-duration curve in block characters.
+// 96 bars of a plausible demand shape start shuffled and sort themselves, via a
+// visible odd-even transposition sort, into a descending curve (tallest left),
+// hold, then dissolve back to a new shuffle and repeat. Decoration, not a chart:
+// no axis, no label, calm secondary grey. SSR paints the sorted curve so it reads
+// with JS off and under prefers-reduced-motion (static); the client animates the
+// same values and pauses when off-screen or the tab is hidden.
+import { genValues, renderFrame, descending, pack } from '../scripts/heroes/ldc';
 
-const initial = frame(3.3); // held, fully charged — the static/no-JS state
+const values = genValues(96);
+const initial = renderFrame(descending(values)); // sorted curve = SSR / no-JS / reduced
+const data = pack(values);
 ---
 
-<figure class="grid-art" data-hero>
-  <pre class="mark" aria-hidden="true">{initial}</pre>
+<figure class="grid-art" data-ldc data-vals={data} aria-hidden="true">
+  <pre class="ldc">{initial}</pre>
 </figure>
 
 <style>
   .grid-art {
     margin: 0.4rem 0 2rem;
-    cursor: pointer;
   }
-  .mark {
+  .ldc {
     font-family: var(--mono);
-    font-size: clamp(4px, 1.18vw, 9px);
-    line-height: 1.04;
+    font-size: clamp(4px, 0.98vw, 8px);
+    line-height: 1.05;
     white-space: pre;
     margin: 0 auto;
     width: fit-content;
     max-width: 100%;
     overflow: hidden;
-    letter-spacing: 0.02em;
     color: var(--muted);
-    background: linear-gradient(100deg, var(--accent) 0%, var(--muted) 52%, var(--accent-2) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 10px var(--accent-soft);
-    transition: text-shadow 0.4s ease;
-  }
-  .grid-art.paused .mark {
-    text-shadow: 0 0 4px var(--accent-soft);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mark {
-      transition: none;
-    }
+    opacity: 0.7;
+    letter-spacing: 0;
   }
 </style>
 
 <script>
-  import { frame, COLS, ROWS } from '../scripts/heroes/flow';
+  import { renderFrame, descending, unpack, ROWS } from '../scripts/heroes/ldc';
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const FPS = 30;
+  const STEP_MS = 1000 / FPS;
+  const HOLD_SHUFFLED = 1500;
+  const HOLD_SORTED = 4000;
+  const DISSOLVE = 1000;
 
-  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((fig) => {
-    const pre = fig.querySelector<HTMLPreElement>('.mark');
-    if (!pre) return;
+  document.querySelectorAll<HTMLElement>('[data-ldc]').forEach((fig) => {
+    const pre = fig.querySelector<HTMLPreElement>('.ldc');
+    const packed = fig.dataset.vals;
+    if (!pre || !packed) return;
+    const values = unpack(packed);
 
-    let t = 3.3; // start on the charged frame we rendered on the server
-    let last = 0;
-    let playing = true;
+    // Below 640px, draw every second value (48 cols) so it never scrolls.
+    const sample = () => (window.innerWidth < 640 ? values.filter((_, i) => i % 2 === 0) : values.slice());
+
+    let arr = descending(sample());
+    const render = () => {
+      pre.textContent = renderFrame(arr);
+    };
+    render();
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce.matches) return; // static sorted curve, no animation
+
+    type Phase = 'sortedHold' | 'dissolve' | 'shuffledHold' | 'sorting';
+    let phase: Phase = 'sortedHold';
+    let since = 0; // ms spent in current phase
+    let parity = 0; // odd-even sort phase
+    let passes = 0;
     let visible = true;
-    let raf = 0;
-    let mx = -1;
-    let my = -1;
+    let last = 0;
 
-    if (reduce.matches) return; // keep the static charged frame
+    const toPhase = (p: Phase) => {
+      phase = p;
+      since = 0;
+      if (p === 'sorting') {
+        parity = 0;
+        passes = 0;
+      }
+    };
+
+    // one odd-even transposition half-pass (descending); returns true if it swapped
+    const sortPass = () => {
+      let swapped = false;
+      for (let i = parity; i + 1 < arr.length; i += 2) {
+        if (arr[i] < arr[i + 1]) {
+          const t = arr[i];
+          arr[i] = arr[i + 1];
+          arr[i + 1] = t;
+          swapped = true;
+        }
+      }
+      parity ^= 1;
+      return swapped;
+    };
+
+    const dissolveStep = () => {
+      for (let k = 0; k < 8; k++) {
+        const i = (Math.random() * (arr.length - 1)) | 0;
+        const t = arr[i];
+        arr[i] = arr[i + 1];
+        arr[i + 1] = t;
+      }
+    };
+
+    const step = () => {
+      since += STEP_MS;
+      if (phase === 'sortedHold') {
+        if (since >= HOLD_SORTED) toPhase('dissolve');
+      } else if (phase === 'dissolve') {
+        dissolveStep();
+        render();
+        if (since >= DISSOLVE) toPhase('shuffledHold');
+      } else if (phase === 'shuffledHold') {
+        if (since >= HOLD_SHUFFLED) toPhase('sorting');
+      } else if (phase === 'sorting') {
+        const swapped = sortPass();
+        render();
+        passes++;
+        // odd-even transposition is sorted within N phases; snap + hold when done
+        if (!swapped && parity === 0) {
+          arr = descending(arr);
+          render();
+          toPhase('sortedHold');
+        } else if (passes > arr.length + 2) {
+          arr = descending(arr);
+          render();
+          toPhase('sortedHold');
+        }
+      }
+    };
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      if (!playing || !visible) {
+      requestAnimationFrame(tick);
+      if (!visible || document.hidden) {
         last = now;
         return;
       }
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
-      last = now;
-      t += dt;
-      pre.textContent = frame(t, mx, my);
+      if (now - last >= STEP_MS) {
+        last = now;
+        step();
+      }
     };
 
-    const io = new IntersectionObserver(
-      (es) => {
-        visible = es[0].isIntersecting;
-      },
-      { threshold: 0.05 }
-    );
+    const io = new IntersectionObserver((es) => (visible = es[0].isIntersecting), { threshold: 0.01 });
     io.observe(fig);
 
-    fig.addEventListener('click', () => {
-      playing = !playing;
-      fig.classList.toggle('paused', !playing);
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = window.setTimeout(() => {
+        arr = descending(sample());
+        render();
+        toPhase('sortedHold');
+      }, 150);
     });
 
-    fig.addEventListener('pointermove', (e) => {
-      const r = pre.getBoundingClientRect();
-      mx = ((e.clientX - r.left) / r.width) * COLS;
-      my = ((e.clientY - r.top) / r.height) * ROWS;
-    });
-    fig.addEventListener('pointerleave', () => {
-      mx = -1;
-      my = -1;
-    });
-
-    raf = requestAnimationFrame(tick);
-    void raf;
+    void ROWS;
+    requestAnimationFrame(tick);
   });
 </script>
