@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="thesis · jacob wang"
+  description="why compute meeting the grid is the opportunity: the gap between firm and flexible connection capacity for large loads."
+  path="/thesis"
+>
+  <main>
+    <p class="label">/thesis</p>
+    <h1 class="page-title">thesis</h1>
+
+    <p class="lead">
+      the grid is planned for a single worst hour, so a large new load, an AI data center, can wait
+      years in the interconnection queue. but a feeder sits well below its peak almost all of the
+      time. a load that agrees to curtail for a small number of hours can connect against that spare
+      capacity far sooner. the gap between firm and flexible capacity is what we are building on.
+    </p>
+
+    <p>
+      we wrote the paper first, to be sure the gap is real and to measure it on actual networks
+      before building anything on top of it.
+    </p>
+
+    <p class="label">the paper</p>
+    <ul class="prev">
+      <li>
+        <a href="/papers/flexible-connections-hosting-capacity.pdf" target="_blank" rel="noopener"
+          >Hosting Capacity Gains and Curtailment Burden of Flexible Connections for Large
+          Medium-Voltage Loads</a>. Heng Yao (Jacob) Wang, Heng Yu (Luke) Wang. Submitted to IEEE
+        PES General Meeting 2027 (under review).
+        <span class="muted"
+          >a year-long AC power-flow study of how much extra load a curtailable connection can add to
+          medium-voltage grids, and the curtailment it costs.</span
+        >
+      </li>
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .page-title {
+    font-size: 1.5rem;
+    margin: 0.2rem 0 0.9rem;
+  }
+</style>
