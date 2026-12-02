@@ -1,15 +1,16 @@
 ---
-// GridArt.astro — the homepage hero: an animated ASCII scene of what we build.
-// Power flows along transmission corridors into an AI data center and is curtailed
-// at peak demand. The first frame is server-rendered (works without JS, no layout
-// shift); the client script animates it, senses the cursor, and toggles pause on
-// click. Honors prefers-reduced-motion by leaving the static frame in place.
+// GridArt.astro — the homepage hero: an authored ASCII chart of the thesis. It
+// draws a year of demand against a firm-capacity ceiling, hatching the curtailed
+// peaks, completes, holds, then replays. The first frame is server-rendered (the
+// finished chart, so it works without JS and there is no layout shift); the client
+// script animates the draw, shows a hover readout, and toggles pause on click.
+// Honors prefers-reduced-motion by leaving the finished chart in place.
 import { frame } from '../scripts/heroes/flow';
-const initial = frame(0.4);
+const initial = frame(8); // the completed chart
 ---
 
 <figure class="grid-art">
-  <pre data-ascii aria-hidden="true" title="click to pause, hover to probe the grid">{initial}</pre>
+  <pre data-ascii aria-hidden="true" title="click to pause, hover to read a point">{initial}</pre>
 </figure>
 
 <script>
@@ -19,9 +20,9 @@ const initial = frame(0.4);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (pre && !reduce) {
-    const COLS = 120;
-    const ROWS = 30;
-    let t = 0;
+    const COLS = 104;
+    const ROWS = 26;
+    let t = 8; // start on the completed chart, then it holds and replays
     let last = performance.now();
     let paused = false;
     let visible = true;
@@ -66,8 +67,8 @@ const initial = frame(0.4);
   }
   pre {
     font-family: var(--mono);
-    font-size: clamp(3.6px, 1.05vw, 8px);
-    line-height: 1.04;
+    font-size: clamp(4px, 1.1vw, 8.5px);
+    line-height: 1.08;
     white-space: pre;
     margin: 0 auto;
     width: fit-content;
@@ -75,16 +76,16 @@ const initial = frame(0.4);
     overflow: hidden;
     letter-spacing: 0.02em;
     cursor: pointer;
-    /* colored ink: indigo settling to muted, a touch of green */
+    /* colored ink: indigo up top (high load), settling to green near the baseline */
     color: var(--muted);
-    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 58%, var(--accent-2) 100%);
+    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 60%, var(--accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 9px var(--accent-soft);
-    /* gentle vertical fade only, so the data center on the right stays visible */
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
-    mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+    text-shadow: 0 0 6px var(--accent-soft);
+    /* dissolve the left/right edges so it floats on the page */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     transition: opacity 0.3s ease;
   }
   .grid-art.paused pre {

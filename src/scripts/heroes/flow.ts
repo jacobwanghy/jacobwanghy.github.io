@@ -1,133 +1,105 @@
-// flow.ts — the home hero: a shaded ASCII scene of what we build.
-// A faint energy substrate carries glowing catenary transmission lines between
-// lattice towers; comet-trail power pulses flow into an AI data center and are
-// curtailed at peak demand (pulses stall, the load's lights go dark). Everything
-// is drawn into a floating-point intensity field and mapped to a fine ramp, so
-// the image is shaded with depth rather than sparse glyphs. Pure math, no deps;
-// shared by the SSR initial frame and the client animation so they cannot drift.
+// flow.ts — the home hero: an authored ASCII chart of the thesis.
+// Over ~8 seconds it draws a year of demand (load) left to right against a dashed
+// "firm capacity" ceiling; where demand spikes above the ceiling it hatches the
+// "curtailed" region. It completes, holds, then replays. Clean line art, labeled
+// so it reads at a glance. Pure math, no deps; shared by the SSR initial frame and
+// the client animation so they cannot drift.
 //
 // frame(t, mx, my): t seconds; (mx, my) optional cursor in character coordinates
-// (negative = no cursor) to brighten the grid around the pointer.
+// (negative = none) draws a faint vertical guide to read the load at that time.
 
-export const COLS = 120;
-export const ROWS = 30;
+export const COLS = 104;
+export const ROWS = 26;
 
-const RAMP = " .'`:,;-~=+ox*%#@"; // 16 steps, dark -> light
-const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const L = 10;
+const R = 4;
+const T = 3;
+const BM = 4;
+const X0 = L;
+const X1 = COLS - R;
+const Y0 = T;
+const Y1 = ROWS - BM;
+const PW = X1 - X0;
+const PH = Y1 - Y0;
+const CAP_FRAC = 0.6;
+const Y_CAP = Y1 - Math.round(CAP_FRAC * PH);
+const PERIOD = 10; // seconds: draw for 8, hold for 2, then loop
 
-const DC_X = COLS - 20;
-const DC_W = 17;
-const DC_TOP = 5;
-const DC_BOT = 24;
-const CORRIDORS = [9, 15, 21];
-const TOWERS = [10, 33, 56, 79];
-const SAG = 1.6;
-const PERIOD = 23; // tower spacing; the line sags one period between towers
-
-// height of a corridor line at column x (catenary sag: 0 at towers, SAG mid-span)
-function lineY(c: number, x: number): number {
-  const ph = (((x - TOWERS[0]) % PERIOD) + PERIOD) % PERIOD;
-  return c + SAG * (0.5 - 0.5 * Math.cos((ph / PERIOD) * 2 * Math.PI));
+// demand over a year, u in [0,1] -> value in [0,1]
+function demand(u: number): number {
+  let d =
+    0.46 +
+    0.16 * Math.sin(u * 2 * Math.PI) +
+    0.1 * Math.sin(u * 2 * Math.PI * 4 + 1) +
+    0.07 * Math.sin(u * 2 * Math.PI * 11 + 2);
+  for (const [c, w, h] of [
+    [0.3, 0.03, 0.42],
+    [0.52, 0.018, 0.5],
+    [0.78, 0.025, 0.38],
+  ]) {
+    d += h * Math.exp(-(((u - c) / w) ** 2)); // heat-wave peaks above capacity
+  }
+  return Math.max(0, Math.min(1, d));
 }
 
 export function frame(t: number, mx = -1, my = -1): string {
-  const I: Float32Array[] = Array.from({ length: ROWS }, () => new Float32Array(COLS));
-  const glow = (x: number, y: number, amp: number, rx: number, ry: number) => {
-    const x0 = Math.max(0, Math.floor(x - rx * 3));
-    const x1 = Math.min(COLS - 1, Math.ceil(x + rx * 3));
-    const y0 = Math.max(0, Math.floor(y - ry * 3));
-    const y1 = Math.min(ROWS - 1, Math.ceil(y + ry * 3));
-    for (let j = y0; j <= y1; j++)
-      for (let i = x0; i <= x1; i++) {
-        const dx = (i - x) / rx;
-        const dy = (j - y) / ry;
-        I[j][i] += amp * Math.exp(-(dx * dx + dy * dy));
-      }
+  const tp = t % PERIOD;
+  const prog = Math.min(1, tp / 8);
+  const B: string[][] = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
+  const put = (x: number, y: number, c: string) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && x < COLS && y >= 0 && y < ROWS) B[y][x] = c;
   };
 
-  // 1) faint flowing substrate so the canvas has texture, not emptiness
-  for (let y = 0; y < ROWS; y++)
-    for (let x = 0; x < COLS; x++) {
-      const v =
-        Math.sin(x * 0.09 + t * 0.5) + Math.cos(y * 0.18 - t * 0.4) + Math.sin((x + y) * 0.06 + t * 0.3);
-      I[y][x] += 0.055 * (0.5 + 0.5 * v / 3);
+  // axes
+  for (let x = X0; x <= X1; x++) put(x, Y1, '-');
+  for (let y = Y0; y <= Y1; y++) put(X0 - 1, y, '|');
+  put(X0 - 1, Y1, '+');
+  // faint grid dots
+  for (let gy = Y0; gy < Y1; gy += 4) for (let x = X0; x <= X1; x += 3) if (B[gy][x] === ' ') put(x, gy, '.');
+  // firm-capacity ceiling (dashed), present from the start
+  for (let x = X0; x <= X1; x += 2) put(x, Y_CAP, '-');
+
+  // demand curve up to the draw progress, hatching curtailment above the ceiling
+  const xp = X0 + Math.round(prog * PW);
+  let prevY: number | null = null;
+  for (let x = X0; x <= xp; x++) {
+    const u = (x - X0) / PW;
+    const y = Y1 - Math.round(demand(u) * PH);
+    if (y < Y_CAP) for (let yy = y; yy < Y_CAP; yy++) put(x, yy, '#'); // curtailed
+    if (prevY !== null) {
+      const a = Math.min(prevY, y);
+      const b = Math.max(prevY, y);
+      for (let yy = a; yy <= b; yy++) put(x, yy, '=');
     }
-
-  const demand = 0.5 + 0.5 * Math.sin(t * 0.45);
-  const curtail = demand > 0.7;
-
-  // 2) glowing catenary transmission lines
-  for (const c of CORRIDORS) for (let x = 3; x < DC_X - 1; x++) glow(x, lineY(c, x), 0.5, 0.9, 0.7);
-
-  // 3) lattice towers with cross-bracing
-  for (const tx of TOWERS) {
-    for (let y = CORRIDORS[0] - 3; y <= CORRIDORS[2] + 2; y++) {
-      glow(tx, y, 0.5, 0.7, 0.6);
-      if (y % 2 === 0) {
-        glow(tx - 1.3, y, 0.25, 0.6, 0.6);
-        glow(tx + 1.3, y, 0.25, 0.6, 0.6);
-      }
-    }
-    glow(tx, CORRIDORS[0] - 3, 0.7, 1.2, 0.7);
+    put(x, y, '=');
+    prevY = y;
+  }
+  // leading draw cursor (scan line)
+  if (prog < 1) {
+    const u = (xp - X0) / PW;
+    const y = Y1 - Math.round(demand(u) * PH);
+    for (let yy = Y0; yy <= Y1; yy++) if (B[yy][xp] === ' ') put(xp, yy, '|');
+    put(xp, y, '@');
   }
 
-  // 4) comet power pulses flowing into the data center
-  for (let ci = 0; ci < CORRIDORS.length; ci++) {
-    const c = CORRIDORS[ci];
-    const speed = 10 + ci * 3;
-    const span = DC_X - 5;
-    for (let k = 0; k < 3; k++) {
-      let hx = 3 + (((t * speed) + (k * span) / 3) % span);
-      let stalled = false;
-      if (curtail && hx > DC_X - 16) {
-        hx = DC_X - 16 - 2 * (0.5 + 0.5 * Math.sin(t * 5 + k));
-        stalled = true;
-      }
-      for (let tr = 0; tr < 10; tr++) {
-        const xx = hx - tr;
-        glow(xx, lineY(c, xx), (stalled ? 0.5 : 1.0) * Math.exp(-tr / 3.2), 1.0, 0.7);
-      }
-    }
+  // hover guide: read the load at the cursor's time
+  if (mx > X0 && mx < X1 && mx <= xp) {
+    const cx = Math.round(mx);
+    for (let yy = Y0; yy <= Y1; yy++) if (B[yy][cx] === ' ') put(cx, yy, ':');
+    const u = (cx - X0) / PW;
+    put(cx, Y1 - Math.round(demand(u) * PH), 'O');
   }
 
-  // 5) data center: a dense, structured, lit block
-  for (let y = DC_TOP; y <= DC_BOT; y++)
-    for (let x = DC_X; x < DC_X + DC_W; x++) {
-      const edge = y === DC_TOP || y === DC_BOT || x === DC_X || x === DC_X + DC_W - 1;
-      let a = edge ? 0.95 : y % 2 === 0 ? 0.5 : 0.18;
-      if (!edge && y % 2 === 0 && x > DC_X + 2 && x < DC_X + DC_W - 2) {
-        const on = !curtail && Math.sin(t * 3 + x * 1.7 + y) > 0.3; // blinking server lights
-        if (on) a += 0.5;
-      }
-      I[y][x] += a;
-    }
-  // feeders; congestion shimmer when curtailed
-  for (const c of CORRIDORS) for (let x = DC_X - 4; x < DC_X; x++) glow(x, lineY(c, x), curtail ? 0.12 : 0.6, 0.9, 0.7);
-  if (curtail)
-    for (let k = 0; k < 14; k++) {
-      const x = DC_X - 16 + (Math.sin(t * 7 + k) * 0.5 + 0.5) * 6;
-      const y = CORRIDORS[k % 3] + SAG * 0.5;
-      glow(x, y, 0.5 * Math.abs(Math.sin(t * 9 + k)), 1.0, 0.7);
-    }
+  // labels
+  const lab = (x: number, y: number, s: string) => {
+    for (let i = 0; i < s.length; i++) put(x + i, y, s[i]);
+  };
+  lab(X0, Y0 - 1, 'load (MW)');
+  lab(X1 - 13, Y_CAP - 1, 'firm capacity');
+  if (prog > 0.33) lab(28, Y0 + 1, 'curtailed');
+  lab(X1 - 4, Y1 + 2, 'year');
 
-  // 6) cursor sensing
-  if (mx >= 0) glow(mx, my, 0.75, 6, 4);
-
-  // map intensity -> ramp
-  const grid: string[][] = [];
-  for (let y = 0; y < ROWS; y++) {
-    const row: string[] = [];
-    for (let x = 0; x < COLS; x++) {
-      const n = clamp(I[y][x], 0, 1);
-      row.push(RAMP[Math.min(RAMP.length - 1, (n * RAMP.length) | 0)]);
-    }
-    grid.push(row);
-  }
-  // overlay the label crisply
-  const lbl = '[ AI LOAD ]';
-  for (let i = 0; i < lbl.length; i++) {
-    const x = DC_X + 3 + i;
-    if (x < COLS) grid[3][x] = lbl[i];
-  }
-  return grid.map((r) => r.join('')).join('\n');
+  return B.map((r) => r.join('')).join('\n');
 }
