@@ -1,20 +1,22 @@
 ---
-// GridArt.astro — the homepage hero: a flexible grid connection, drawn. A scrolling,
-// block-filled demand curve meets a capacity ceiling; demand above the ceiling is
-// curtailed, shed as sparks of energy. Two stacked layers: delivered energy (solid,
-// grey) and curtailed energy + ceiling (sparks, green accent). Move the cursor to
-// raise/lower the ceiling and curtailment grows or vanishes; click to pause. SSR
-// paints the still frame (also the no-JS / prefers-reduced-motion state).
-import { staticDeliver, staticCurtail } from '../scripts/heroes/curtail';
+// GridArt.astro — the homepage hero: an AI data center losing power. Three server
+// racks fed by a power line from a battery; most of the power leaves as waste heat.
+// Three stacked layers so the colours read instantly: grey structure, green power
+// in, amber power lost. SSR paints a still frame (also the no-JS / reduced-motion
+// state); the client animates the pulses, the blinking LEDs, and the rising waste.
+// Click to pause.
+import { structureFrame, staticPower, staticLoss } from '../scripts/heroes/datacenter';
 
-const deliver = staticDeliver();
-const curtail = staticCurtail();
+const structure = structureFrame();
+const power = staticPower();
+const loss = staticLoss();
 ---
 
-<figure class="grid-art" data-curtail aria-hidden="true">
+<figure class="grid-art" data-dc aria-hidden="true">
   <div class="stack">
-    <pre class="deliver">{deliver}</pre>
-    <pre class="curtail">{curtail}</pre>
+    <pre class="l-struct">{structure}</pre>
+    <pre class="l-loss">{loss}</pre>
+    <pre class="l-power">{power}</pre>
   </div>
 </figure>
 
@@ -29,48 +31,52 @@ const curtail = staticCurtail();
     max-width: 100%;
     margin: 0 auto;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
-  .deliver,
-  .curtail {
+  .stack pre {
     font-family: var(--mono);
-    font-size: clamp(5px, 1.42vw, 10px);
+    font-size: clamp(5px, 1.4vw, 9px);
     line-height: 1;
     white-space: pre;
     margin: 0;
     letter-spacing: 0;
   }
-  .deliver {
+  .l-struct {
     color: var(--muted);
-    opacity: 0.78;
+    opacity: 0.7;
   }
-  .curtail {
+  .l-loss,
+  .l-power {
     position: absolute;
     inset: 0;
-    color: var(--accent-2); /* green: the energy being shed */
+  }
+  .l-power {
+    color: var(--accent-2); /* green: power delivered */
+  }
+  .l-loss {
+    color: #e0a24a; /* amber: power lost as heat */
+    opacity: 0.9;
   }
 </style>
 
 <script>
-  import { frameDeliver, frameCurtail, COLS, ROWS, DEFAULT_CAP } from '../scripts/heroes/curtail';
+  import { powerFrame, lossFrame } from '../scripts/heroes/datacenter';
 
   const STEP = 1000 / 30;
 
-  document.querySelectorAll<HTMLElement>('[data-curtail]').forEach((fig) => {
-    const dEl = fig.querySelector<HTMLPreElement>('.deliver');
-    const cEl = fig.querySelector<HTMLPreElement>('.curtail');
-    if (!dEl || !cEl) return;
+  document.querySelectorAll<HTMLElement>('[data-dc]').forEach((fig) => {
+    const pEl = fig.querySelector<HTMLPreElement>('.l-power');
+    const lEl = fig.querySelector<HTMLPreElement>('.l-loss');
+    if (!pEl || !lEl) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) return; // keep the static SSR frame
+    if (reduce.matches) return;
 
     let t = 0;
     let last = 0;
     let playing = true;
     let visible = true;
-    let cap = DEFAULT_CAP;
-    let targetCap = DEFAULT_CAP;
 
     const tick = (now: number) => {
       requestAnimationFrame(tick);
@@ -79,12 +85,10 @@ const curtail = staticCurtail();
         return;
       }
       if (now - last < STEP) return;
-      const dt = (now - last) / 1000;
+      t += (now - last) / 1000;
       last = now;
-      t += dt;
-      cap += (targetCap - cap) * 0.12; // ease the ceiling toward the cursor
-      dEl.textContent = frameDeliver(t, cap);
-      cEl.textContent = frameCurtail(t, cap);
+      pEl.textContent = powerFrame(t);
+      lEl.textContent = lossFrame(t);
     };
 
     const io = new IntersectionObserver((es) => (visible = es[0].isIntersecting), { threshold: 0.01 });
@@ -94,17 +98,7 @@ const curtail = staticCurtail();
       playing = !playing;
       fig.style.opacity = playing ? '' : '0.6';
     });
-    fig.addEventListener('pointermove', (e) => {
-      const r = fig.getBoundingClientRect();
-      const frac = 1 - (e.clientY - r.top) / r.height; // top = high ceiling
-      targetCap = Math.max(0.28, Math.min(0.88, frac));
-    });
-    fig.addEventListener('pointerleave', () => {
-      targetCap = DEFAULT_CAP;
-    });
 
-    void COLS;
-    void ROWS;
     requestAnimationFrame(tick);
   });
 </script>
