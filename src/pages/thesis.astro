@@ -19,8 +19,9 @@ import Base from '../layouts/Base.astro';
     </p>
 
     <p>
-      we wrote the paper first, to be sure the gap is real and to measure it on actual networks
-      before building anything on top of it.
+      we wrote the paper first, to be sure the gap is real and to measure it on the four standard
+      SimBench medium-voltage benchmark grids (449 buses), using a full year of 15-minute AC power
+      flow, before building anything on top of it.
     </p>
 
     <p class="label">the paper</p>
@@ -36,6 +37,20 @@ import Base from '../layouts/Base.astro';
         >
       </li>
     </ul>
+
+    <p class="label">what we found</p>
+    <ul class="prev">
+      <li>curtailing 1% of annual energy raised hosting capacity by a median 15.0%, but meant
+        curtailment in a median of about 3,350 hours a year.</li>
+      <li>a fixed seasonal schedule with similar energy loss gained only 3.1%.</li>
+      <li>under preventive N-1 planning, the gain rose to 38.8 to 50.3%.</li>
+      <li>takeaway: connection terms should specify hours, events and response, not energy alone.</li>
+    </ul>
+
+    <p>
+      the study covers medium-voltage loads of a few to tens of MW. what i'm working on now takes the
+      same question to larger, transmission-connected sites.
+    </p>
   </main>
 </Base>
 
