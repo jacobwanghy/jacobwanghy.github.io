@@ -1,111 +1,75 @@
-// flow.ts — the home hero: a slowly rotating ASCII globe wrapped in a glowing
-// power-grid network ("where compute meets the grid"). A Lambert-lit sphere gives
-// smooth tonal shading; a graticule and a few bright nodes ride the surface and
-// rotate. Rendered at 2x then box-averaged to characters for clean anti-aliasing,
-// and mapped to a 70-level ramp. Pure math, no deps; shared by the SSR initial
-// frame and the client animation so they cannot drift.
+// flow.ts — the home hero: the word BALLAST, charging up. A glowing front sweeps
+// left to right filling the halftone letters with energy, holds full, discharges,
+// and refills — "ballast" storing/steadying power. The letter intensities are a
+// pre-rendered bold wordmark; the animation re-shades them each frame. Pure math,
+// no deps; shared by the SSR initial frame and the client animation.
 //
-// frame(t, mx, my): t seconds (drives rotation); (mx, my) optional cursor in
-// character coordinates (negative = none) adds a soft highlight on the sphere.
+// frame(t, mx, my): t seconds; (mx, my) optional cursor (chars) adds a local flare.
 
-export const COLS = 96;
-export const ROWS = 48;
+export const COLS = 72;
+export const ROWS = 7;
 
-const SS = 2; // supersampling
-const RW = COLS * SS;
-const RH = ROWS * SS;
-const RAMP = "$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,\"^`'. ";
+// base letter intensity (0-15 per cell) of the bold "BALLAST" wordmark
+const GRID = [
+  '0000ccccc8000000ccc00000cc0000000cc000000000ccc0000008ccc8000cccccccc000',
+  '000ffffffff0000cffff0000fff000000ffc0000000cffff0000fffcfff08ffffffffc00',
+  '000fff00cff0000ffcff8000fff000000ffc0000000ffcff8000fffc88000008ffc00000',
+  '000ffffffff000fff0fff000fff000000ffc000000fff0fff0000ffffff00008ffc00000',
+  '000fff000fff00ffffffff00fff000000ffc000000fffffffc00cc000fff0008ffc00000',
+  '000fffffffff0fffcccfff00fffffff00fffffff0fffcccfff00fffcfff00008ffc00000',
+  '0008ccccc8000cc00000cc00ccccccc00ccccccc0cc00000cc0008cfc8000000cc000000',
+];
+const BASE: number[][] = GRID.map((r) => r.split('').map((c) => parseInt(c, 16) / 15));
+
+const RAMP = " .'`:,;-~=+ox*%#@";
 const LR = RAMP.length;
 
-// light direction (upper-left, toward viewer)
-const LX = -0.45 / 0.98;
-const LY = -0.6 / 0.98;
-const LZ = 0.66 / 0.98;
+const FILL = 2.6;
+const HOLD = 1.6;
+const FADE = 0.9;
+const PERIOD = FILL + HOLD + FADE;
+const REST = 0.42; // brightness of an uncharged letter
 
-// grid nodes (lat, lon) riding the surface
-const NODES: [number, number][] = [
-  [0.4, 0.3],
-  [0.1, -0.8],
-  [-0.5, 0.9],
-  [0.7, -0.2],
-  [-0.2, -0.1],
-  [0.25, 1.4],
-];
-
-function band(val: number, step: number, width: number): number {
-  const m = ((val % step) + step) % step;
-  const dd = Math.min(m, step - m) / width;
-  return Math.exp(-dd * dd);
-}
+const sig = (z: number) => 1 / (1 + Math.exp(-z));
 
 export function frame(t: number, mx = -1, my = -1): string {
-  const ang = 0.6 + t * 0.18; // slow rotation (~35 s per turn)
-  const ca = Math.cos(ang);
-  const sa = Math.sin(ang);
-  // cursor in render space (sphere coords u,v in [-1,1])
-  const hasCur = mx >= 0;
-  const cu = hasCur ? (mx / COLS - 0.5) / 0.42 : 0;
-  const cv = hasCur ? (my / ROWS - 0.5) / 0.42 : 0;
-
-  // precompute visible node screen positions
-  const vis: [number, number][] = [];
-  for (const [la, lo] of NODES) {
-    const px = Math.cos(la) * Math.sin(lo);
-    const pz = Math.cos(la) * Math.cos(lo);
-    const py = Math.sin(la);
-    const vx = px * ca - pz * sa;
-    const vz = px * sa + pz * ca;
-    if (vz > 0) vis.push([vx, py]);
+  const tp = ((t % PERIOD) + PERIOD) % PERIOD;
+  let frontX: number;
+  let fade = 0; // 0 = full brightness, 1 = fully discharged to REST
+  if (tp < FILL) {
+    frontX = (tp / FILL) * (COLS + 8) - 4;
+  } else if (tp < FILL + HOLD) {
+    frontX = COLS + 8;
+  } else {
+    frontX = COLS + 8;
+    fade = (tp - FILL - HOLD) / FADE;
   }
+  const charging = tp < FILL;
 
-  const buf = new Float32Array(RW * RH);
-  for (let y = 0; y < RH; y++) {
-    const v = (y + 0.5 - RH / 2) / (RH * 0.42);
-    for (let x = 0; x < RW; x++) {
-      const u = (x + 0.5 - RW / 2) / (RW * 0.42);
-      const r2 = u * u + v * v;
-      let val = 0;
-      if (r2 <= 1) {
-        const w = Math.sqrt(1 - r2);
-        const lamb = Math.max(0, u * LX + v * LY + w * LZ);
-        val = 0.1 + 0.85 * Math.pow(lamb, 1.1);
-        // graticule (rotate normal about y)
-        const rx = u * ca + w * sa;
-        const rz = -u * sa + w * ca;
-        const lat = Math.asin(Math.max(-1, Math.min(1, v)));
-        const lon = Math.atan2(rx, rz);
-        const g = band(lat, Math.PI / 9, 0.05) + band(lon, Math.PI / 9, 0.05);
-        val += 0.5 * g * Math.sqrt(w);
-        // nodes
-        for (let i = 0; i < vis.length; i++) {
-          const du = u - vis[i][0];
-          const dv = v - vis[i][1];
-          val += 0.9 * Math.exp(-((du * du + dv * dv) / 0.0016));
-        }
-        // cursor highlight
-        if (hasCur) {
-          const du = u - cu;
-          const dv = v - cv;
-          val += 0.5 * Math.exp(-((du * du + dv * dv) / 0.02));
-        }
-      } else if (r2 <= 1.15) {
-        // atmosphere limb glow
-        const dl = (Math.sqrt(r2) - 1) / 0.05;
-        val = 0.14 * Math.exp(-dl * dl);
-      }
-      buf[y * RW + x] = val > 1 ? 1 : val;
-    }
-  }
-
-  // box-average to characters
   const out: string[] = [];
-  for (let cy = 0; cy < ROWS; cy++) {
+  for (let y = 0; y < ROWS; y++) {
     let row = '';
-    for (let cx = 0; cx < COLS; cx++) {
-      let s = 0;
-      for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) s += buf[(cy * SS + j) * RW + (cx * SS + i)];
-      const bn = Math.pow(s / (SS * SS), 0.95);
-      row += RAMP[Math.min(LR - 1, ((1 - bn) * (LR - 1)) | 0)];
+    for (let x = 0; x < COLS; x++) {
+      const base = BASE[y][x];
+      if (base < 0.05) {
+        row += ' ';
+        continue;
+      }
+      const charge = sig((frontX - x) / 2.2); // 0..1, smooth front
+      let m = REST + (1 - REST) * charge; // charged -> bright, else dim
+      if (fade > 0) m = REST + (m - REST) * (1 - fade); // discharge
+      let v = base * m;
+      if (charging) {
+        const d = x - frontX;
+        v += base * 0.9 * Math.exp(-(d * d) / 18); // glowing front edge
+      }
+      if (mx >= 0) {
+        const du = x - mx;
+        const dv = (y - my) * 2;
+        v += base * 0.8 * Math.exp(-(du * du + dv * dv) / 10);
+      }
+      v = v > 1 ? 1 : v;
+      row += RAMP[Math.min(LR - 1, (v * LR) | 0)];
     }
     out.push(row.replace(/\s+$/, ''));
   }

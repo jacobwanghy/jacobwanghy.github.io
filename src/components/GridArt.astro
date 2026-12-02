@@ -1,51 +1,108 @@
 ---
-// GridArt.astro — the homepage hero: a halftone ASCII lightbulb (power, switching
-// on) rendered once and gently pulsed with CSS so it glows without heavy JS. Kept
-// compact so it does not push the page content out of frame. Static art works with
-// JS off; the glow pauses under prefers-reduced-motion.
-import bulb from '../ascii/bulb.txt?raw';
+// GridArt.astro — the homepage hero: the word BALLAST charging up. A glowing front
+// of current sweeps left to right, filling the bold halftone letters with energy,
+// holds them lit, then discharges to a steady glow and refills — a nod to what a
+// ballast does, steady power. The letterforms stay crisp and legible; the motion is
+// the art. SSR paints a fully charged frame so it reads with JS off; the client
+// animates it, pauses when scrolled away or clicked, and leans toward the cursor.
+// Under prefers-reduced-motion it holds the charged frame, still.
+import { frame } from '../scripts/heroes/flow';
+
+const initial = frame(3.3); // held, fully charged — the static/no-JS state
 ---
 
-<figure class="grid-art">
-  <pre class="bulb" aria-hidden="true">{bulb}</pre>
+<figure class="grid-art" data-hero>
+  <pre class="mark" aria-hidden="true">{initial}</pre>
 </figure>
 
 <style>
   .grid-art {
     margin: 0.4rem 0 2rem;
+    cursor: pointer;
   }
-  .bulb {
+  .mark {
     font-family: var(--mono);
-    font-size: clamp(5px, 1.35vw, 10px);
-    line-height: 1;
+    font-size: clamp(4px, 1.18vw, 9px);
+    line-height: 1.04;
     white-space: pre;
     margin: 0 auto;
     width: fit-content;
     max-width: 100%;
     overflow: hidden;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     color: var(--muted);
-    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 62%, var(--accent-2) 100%);
+    background: linear-gradient(100deg, var(--accent) 0%, var(--muted) 52%, var(--accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 7px var(--accent-soft);
-    animation: bulb-glow 3.8s ease-in-out infinite;
+    text-shadow: 0 0 10px var(--accent-soft);
+    transition: text-shadow 0.4s ease;
   }
-  @keyframes bulb-glow {
-    0%,
-    100% {
-      opacity: 0.9;
-      text-shadow: 0 0 5px var(--accent-soft);
-    }
-    50% {
-      opacity: 1;
-      text-shadow: 0 0 16px var(--accent-soft);
-    }
+  .grid-art.paused .mark {
+    text-shadow: 0 0 4px var(--accent-soft);
   }
   @media (prefers-reduced-motion: reduce) {
-    .bulb {
-      animation: none;
+    .mark {
+      transition: none;
     }
   }
 </style>
+
+<script>
+  import { frame, COLS, ROWS } from '../scripts/heroes/flow';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-hero]').forEach((fig) => {
+    const pre = fig.querySelector<HTMLPreElement>('.mark');
+    if (!pre) return;
+
+    let t = 3.3; // start on the charged frame we rendered on the server
+    let last = 0;
+    let playing = true;
+    let visible = true;
+    let raf = 0;
+    let mx = -1;
+    let my = -1;
+
+    if (reduce.matches) return; // keep the static charged frame
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (!playing || !visible) {
+        last = now;
+        return;
+      }
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      t += dt;
+      pre.textContent = frame(t, mx, my);
+    };
+
+    const io = new IntersectionObserver(
+      (es) => {
+        visible = es[0].isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(fig);
+
+    fig.addEventListener('click', () => {
+      playing = !playing;
+      fig.classList.toggle('paused', !playing);
+    });
+
+    fig.addEventListener('pointermove', (e) => {
+      const r = pre.getBoundingClientRect();
+      mx = ((e.clientX - r.left) / r.width) * COLS;
+      my = ((e.clientY - r.top) / r.height) * ROWS;
+    });
+    fig.addEventListener('pointerleave', () => {
+      mx = -1;
+      my = -1;
+    });
+
+    raf = requestAnimationFrame(tick);
+    void raf;
+  });
+</script>
