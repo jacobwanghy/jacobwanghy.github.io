@@ -4,52 +4,25 @@ import Base from '../layouts/Base.astro';
 
 <Base
   title="thesis · jacob wang"
-  description="why compute meeting the grid is the opportunity: the gap between firm and flexible connection capacity for large loads."
+  description="how much extra load a curtailable grid connection can add, and how many hours of curtailment that really costs."
   path="/thesis"
 >
   <main>
     <p class="label">/thesis</p>
-    <h1 class="page-title">thesis</h1>
+    <h1 class="page-title">Thesis</h1>
 
     <p class="lead">
-      the grid is planned for a single worst hour, so a large new load, an AI data center, can wait
-      years in the interconnection queue. but a feeder sits well below its peak almost all of the
-      time. a load that agrees to curtail for a small number of hours can connect against that spare
-      capacity far sooner. the gap between firm and flexible capacity is what we are building on.
+      Grids are planned for a single worst hour, so large new loads can wait years to connect even
+      though spare capacity sits unused most of the year. Our paper measures how much extra load a
+      curtailable connection can add, and how many hours of curtailment that really costs.
     </p>
 
-    <p>
-      we wrote the paper first, to be sure the gap is real and to measure it on the four standard
-      SimBench medium-voltage benchmark grids (449 buses), using a full year of 15-minute AC power
-      flow, before building anything on top of it.
-    </p>
-
-    <p class="label">the paper</p>
-    <ul class="prev">
-      <li>
-        <a href="/papers/flexible-connections-hosting-capacity.pdf" target="_blank" rel="noopener"
-          >Hosting Capacity Gains and Curtailment Burden of Flexible Connections for Large
-          Medium-Voltage Loads</a>. Heng Yao (Jacob) Wang, Heng Yu (Luke) Wang. Submitted to IEEE
-        PES General Meeting 2027 (under review).
-        <span class="muted"
-          >a year-long AC power-flow study of how much extra load a curtailable connection can add to
-          medium-voltage grids, and the curtailment it costs.</span
-        >
-      </li>
-    </ul>
-
-    <p class="label">what we found</p>
-    <ul class="prev">
-      <li>curtailing 1% of annual energy raised hosting capacity by a median 15.0%, but meant
-        curtailment in a median of about 3,350 hours a year.</li>
-      <li>a fixed seasonal schedule with similar energy loss gained only 3.1%.</li>
-      <li>under preventive N-1 planning, the gain rose to 38.8 to 50.3%.</li>
-      <li>takeaway: connection terms should specify hours, events and response, not energy alone.</li>
-    </ul>
-
-    <p>
-      the study covers medium-voltage loads of a few to tens of MW. what i'm working on now takes the
-      same question to larger, transmission-connected sites.
+    <p class="paper">
+      Hosting Capacity Gains and Curtailment Burden of Flexible Connections for Large Medium-Voltage
+      Loads<br />
+      <span class="muted">Heng Yao (Jacob) Wang, Heng Yu (Luke) Wang</span><br />
+      Preprint ·
+      <a href="/papers/flexible-connections-hosting-capacity.pdf" target="_blank" rel="noopener">PDF</a>
     </p>
   </main>
 </Base>
@@ -58,5 +31,9 @@ import Base from '../layouts/Base.astro';
   .page-title {
     font-size: 1.5rem;
     margin: 0.2rem 0 0.9rem;
+  }
+  .paper {
+    margin-top: 2rem;
+    line-height: 1.7;
   }
 </style>
