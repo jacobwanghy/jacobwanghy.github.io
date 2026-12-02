@@ -6,11 +6,11 @@
 // script animates the draw, shows a hover readout, and toggles pause on click.
 // Honors prefers-reduced-motion by leaving the finished chart in place.
 import { frame } from '../scripts/heroes/flow';
-const initial = frame(8); // the completed chart
+const initial = frame(0);
 ---
 
 <figure class="grid-art">
-  <pre data-ascii aria-hidden="true" title="click to pause, hover to read a point">{initial}</pre>
+  <pre data-ascii aria-hidden="true" title="click to pause">{initial}</pre>
 </figure>
 
 <script>
@@ -20,9 +20,9 @@ const initial = frame(8); // the completed chart
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (pre && !reduce) {
-    const COLS = 104;
-    const ROWS = 26;
-    let t = 8; // start on the completed chart, then it holds and replays
+    const COLS = 96;
+    const ROWS = 48;
+    let t = 0;
     let last = performance.now();
     let paused = false;
     let visible = true;
@@ -67,25 +67,22 @@ const initial = frame(8); // the completed chart
   }
   pre {
     font-family: var(--mono);
-    font-size: clamp(4px, 1.1vw, 8.5px);
-    line-height: 1.08;
+    font-size: clamp(4.5px, 1.2vw, 9px);
+    line-height: 1.0;
     white-space: pre;
     margin: 0 auto;
     width: fit-content;
     max-width: 100%;
     overflow: hidden;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     cursor: pointer;
-    /* colored ink: indigo up top (high load), settling to green near the baseline */
+    /* colored ink: indigo highlight fading toward green */
     color: var(--muted);
-    background: linear-gradient(180deg, var(--accent) 0%, var(--muted) 60%, var(--accent-2) 100%);
+    background: linear-gradient(145deg, var(--accent) 0%, var(--muted) 55%, var(--accent-2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 6px var(--accent-soft);
-    /* dissolve the left/right edges so it floats on the page */
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    text-shadow: 0 0 7px var(--accent-soft);
     transition: opacity 0.3s ease;
   }
   .grid-art.paused pre {

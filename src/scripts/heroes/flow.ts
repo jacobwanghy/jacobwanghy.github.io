@@ -1,105 +1,113 @@
-// flow.ts — the home hero: an authored ASCII chart of the thesis.
-// Over ~8 seconds it draws a year of demand (load) left to right against a dashed
-// "firm capacity" ceiling; where demand spikes above the ceiling it hatches the
-// "curtailed" region. It completes, holds, then replays. Clean line art, labeled
-// so it reads at a glance. Pure math, no deps; shared by the SSR initial frame and
-// the client animation so they cannot drift.
+// flow.ts — the home hero: a slowly rotating ASCII globe wrapped in a glowing
+// power-grid network ("where compute meets the grid"). A Lambert-lit sphere gives
+// smooth tonal shading; a graticule and a few bright nodes ride the surface and
+// rotate. Rendered at 2x then box-averaged to characters for clean anti-aliasing,
+// and mapped to a 70-level ramp. Pure math, no deps; shared by the SSR initial
+// frame and the client animation so they cannot drift.
 //
-// frame(t, mx, my): t seconds; (mx, my) optional cursor in character coordinates
-// (negative = none) draws a faint vertical guide to read the load at that time.
+// frame(t, mx, my): t seconds (drives rotation); (mx, my) optional cursor in
+// character coordinates (negative = none) adds a soft highlight on the sphere.
 
-export const COLS = 104;
-export const ROWS = 26;
+export const COLS = 96;
+export const ROWS = 48;
 
-const L = 10;
-const R = 4;
-const T = 3;
-const BM = 4;
-const X0 = L;
-const X1 = COLS - R;
-const Y0 = T;
-const Y1 = ROWS - BM;
-const PW = X1 - X0;
-const PH = Y1 - Y0;
-const CAP_FRAC = 0.6;
-const Y_CAP = Y1 - Math.round(CAP_FRAC * PH);
-const PERIOD = 10; // seconds: draw for 8, hold for 2, then loop
+const SS = 2; // supersampling
+const RW = COLS * SS;
+const RH = ROWS * SS;
+const RAMP = "$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,\"^`'. ";
+const LR = RAMP.length;
 
-// demand over a year, u in [0,1] -> value in [0,1]
-function demand(u: number): number {
-  let d =
-    0.46 +
-    0.16 * Math.sin(u * 2 * Math.PI) +
-    0.1 * Math.sin(u * 2 * Math.PI * 4 + 1) +
-    0.07 * Math.sin(u * 2 * Math.PI * 11 + 2);
-  for (const [c, w, h] of [
-    [0.3, 0.03, 0.42],
-    [0.52, 0.018, 0.5],
-    [0.78, 0.025, 0.38],
-  ]) {
-    d += h * Math.exp(-(((u - c) / w) ** 2)); // heat-wave peaks above capacity
-  }
-  return Math.max(0, Math.min(1, d));
+// light direction (upper-left, toward viewer)
+const LX = -0.45 / 0.98;
+const LY = -0.6 / 0.98;
+const LZ = 0.66 / 0.98;
+
+// grid nodes (lat, lon) riding the surface
+const NODES: [number, number][] = [
+  [0.4, 0.3],
+  [0.1, -0.8],
+  [-0.5, 0.9],
+  [0.7, -0.2],
+  [-0.2, -0.1],
+  [0.25, 1.4],
+];
+
+function band(val: number, step: number, width: number): number {
+  const m = ((val % step) + step) % step;
+  const dd = Math.min(m, step - m) / width;
+  return Math.exp(-dd * dd);
 }
 
 export function frame(t: number, mx = -1, my = -1): string {
-  const tp = t % PERIOD;
-  const prog = Math.min(1, tp / 8);
-  const B: string[][] = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
-  const put = (x: number, y: number, c: string) => {
-    x = Math.round(x);
-    y = Math.round(y);
-    if (x >= 0 && x < COLS && y >= 0 && y < ROWS) B[y][x] = c;
-  };
+  const ang = 0.6 + t * 0.18; // slow rotation (~35 s per turn)
+  const ca = Math.cos(ang);
+  const sa = Math.sin(ang);
+  // cursor in render space (sphere coords u,v in [-1,1])
+  const hasCur = mx >= 0;
+  const cu = hasCur ? (mx / COLS - 0.5) / 0.42 : 0;
+  const cv = hasCur ? (my / ROWS - 0.5) / 0.42 : 0;
 
-  // axes
-  for (let x = X0; x <= X1; x++) put(x, Y1, '-');
-  for (let y = Y0; y <= Y1; y++) put(X0 - 1, y, '|');
-  put(X0 - 1, Y1, '+');
-  // faint grid dots
-  for (let gy = Y0; gy < Y1; gy += 4) for (let x = X0; x <= X1; x += 3) if (B[gy][x] === ' ') put(x, gy, '.');
-  // firm-capacity ceiling (dashed), present from the start
-  for (let x = X0; x <= X1; x += 2) put(x, Y_CAP, '-');
+  // precompute visible node screen positions
+  const vis: [number, number][] = [];
+  for (const [la, lo] of NODES) {
+    const px = Math.cos(la) * Math.sin(lo);
+    const pz = Math.cos(la) * Math.cos(lo);
+    const py = Math.sin(la);
+    const vx = px * ca - pz * sa;
+    const vz = px * sa + pz * ca;
+    if (vz > 0) vis.push([vx, py]);
+  }
 
-  // demand curve up to the draw progress, hatching curtailment above the ceiling
-  const xp = X0 + Math.round(prog * PW);
-  let prevY: number | null = null;
-  for (let x = X0; x <= xp; x++) {
-    const u = (x - X0) / PW;
-    const y = Y1 - Math.round(demand(u) * PH);
-    if (y < Y_CAP) for (let yy = y; yy < Y_CAP; yy++) put(x, yy, '#'); // curtailed
-    if (prevY !== null) {
-      const a = Math.min(prevY, y);
-      const b = Math.max(prevY, y);
-      for (let yy = a; yy <= b; yy++) put(x, yy, '=');
+  const buf = new Float32Array(RW * RH);
+  for (let y = 0; y < RH; y++) {
+    const v = (y + 0.5 - RH / 2) / (RH * 0.42);
+    for (let x = 0; x < RW; x++) {
+      const u = (x + 0.5 - RW / 2) / (RW * 0.42);
+      const r2 = u * u + v * v;
+      let val = 0;
+      if (r2 <= 1) {
+        const w = Math.sqrt(1 - r2);
+        const lamb = Math.max(0, u * LX + v * LY + w * LZ);
+        val = 0.1 + 0.85 * Math.pow(lamb, 1.1);
+        // graticule (rotate normal about y)
+        const rx = u * ca + w * sa;
+        const rz = -u * sa + w * ca;
+        const lat = Math.asin(Math.max(-1, Math.min(1, v)));
+        const lon = Math.atan2(rx, rz);
+        const g = band(lat, Math.PI / 9, 0.05) + band(lon, Math.PI / 9, 0.05);
+        val += 0.5 * g * Math.sqrt(w);
+        // nodes
+        for (let i = 0; i < vis.length; i++) {
+          const du = u - vis[i][0];
+          const dv = v - vis[i][1];
+          val += 0.9 * Math.exp(-((du * du + dv * dv) / 0.0016));
+        }
+        // cursor highlight
+        if (hasCur) {
+          const du = u - cu;
+          const dv = v - cv;
+          val += 0.5 * Math.exp(-((du * du + dv * dv) / 0.02));
+        }
+      } else if (r2 <= 1.15) {
+        // atmosphere limb glow
+        const dl = (Math.sqrt(r2) - 1) / 0.05;
+        val = 0.14 * Math.exp(-dl * dl);
+      }
+      buf[y * RW + x] = val > 1 ? 1 : val;
     }
-    put(x, y, '=');
-    prevY = y;
-  }
-  // leading draw cursor (scan line)
-  if (prog < 1) {
-    const u = (xp - X0) / PW;
-    const y = Y1 - Math.round(demand(u) * PH);
-    for (let yy = Y0; yy <= Y1; yy++) if (B[yy][xp] === ' ') put(xp, yy, '|');
-    put(xp, y, '@');
   }
 
-  // hover guide: read the load at the cursor's time
-  if (mx > X0 && mx < X1 && mx <= xp) {
-    const cx = Math.round(mx);
-    for (let yy = Y0; yy <= Y1; yy++) if (B[yy][cx] === ' ') put(cx, yy, ':');
-    const u = (cx - X0) / PW;
-    put(cx, Y1 - Math.round(demand(u) * PH), 'O');
+  // box-average to characters
+  const out: string[] = [];
+  for (let cy = 0; cy < ROWS; cy++) {
+    let row = '';
+    for (let cx = 0; cx < COLS; cx++) {
+      let s = 0;
+      for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) s += buf[(cy * SS + j) * RW + (cx * SS + i)];
+      const bn = Math.pow(s / (SS * SS), 0.95);
+      row += RAMP[Math.min(LR - 1, ((1 - bn) * (LR - 1)) | 0)];
+    }
+    out.push(row.replace(/\s+$/, ''));
   }
-
-  // labels
-  const lab = (x: number, y: number, s: string) => {
-    for (let i = 0; i < s.length; i++) put(x + i, y, s[i]);
-  };
-  lab(X0, Y0 - 1, 'load (MW)');
-  lab(X1 - 13, Y_CAP - 1, 'firm capacity');
-  if (prog > 0.33) lab(28, Y0 + 1, 'curtailed');
-  lab(X1 - 4, Y1 + 2, 'year');
-
-  return B.map((r) => r.join('')).join('\n');
+  return out.join('\n');
 }
