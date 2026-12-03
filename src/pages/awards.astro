@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Section label + bullet list, reusing the home "prev" styles (grey mono label,
+// purple bullets). Content is fixed copy; one bullet per line.
+const groups: { title: string; items: string[] }[] = [
+  {
+    title: 'honors',
+    items: ['uwc davis scholar.', 'tangent fellow.', '1752vc venture fellow.'],
+  },
+  {
+    title: 'competitions',
+    items: [
+      'usa math olympiad qualifier (250/300,000).',
+      'british math olympiad round 2 qualifier (100/100,000).',
+      '1st in region, national economics challenge (1/20,000).',
+      '1st in asia on the amc 12a (1/24,000).',
+      '3rd in asia in physics bowl (3/10,000).',
+    ],
+  },
+  {
+    title: 'ventures',
+    items: [
+      'nasa conrad challenge global finalist (5/5000).',
+      'granted utility patent for a pfas-detecting drone.',
+      '$30k across 7 grants for pfas research.',
+    ],
+  },
+  {
+    title: 'research',
+    items: [
+      'paper on flexible grid connections for large loads, under review at ieee pes gm 2027.',
+      'cern beamline for schools finalist, 2024: spallation.',
+      'cern beamline for schools finalist, 2025: cherenkov radiation.',
+    ],
+  },
+];
+---
+
+<Base
+  title="awards · Jacob Wang"
+  description="awards jacob wang has won: honors, competitions, ventures, and research."
+  path="/awards"
+>
+  <main>
+    <p class="label">/awards</p>
+    <h1 class="page-title">awards</h1>
+
+    {
+      groups.map((g) => (
+        <section class="group">
+          <p class="label">{g.title}</p>
+          <ul class="prev">
+            {g.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+</Base>
+
+<style>
+  .page-title {
+    font-size: 1.5rem;
+    margin: 0.2rem 0 2.4rem;
+  }
+  .group {
+    margin-bottom: 2.4rem;
+  }
+  .group:last-child {
+    margin-bottom: 0;
+  }
+  .group .label {
+    margin-bottom: 1rem;
+  }
+  .group .prev {
+    margin-bottom: 0;
+  }
+</style>
