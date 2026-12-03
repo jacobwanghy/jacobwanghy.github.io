@@ -95,6 +95,8 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   transition: background 0.3s ease, color 0.3s ease;
+  /* the whole site reads lowercase */
+  text-transform: lowercase;
 }
 
 main {
