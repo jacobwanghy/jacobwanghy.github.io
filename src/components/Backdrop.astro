@@ -1,10 +1,8 @@
 ---
-// Backdrop.astro — a full-bleed neon character matrix behind the page, in the
-// spirit of memorable.sh: a dense static grid of technical glyphs lit by a few
-// slow-drifting neon blobs (blue -> pink) that brighten the glyphs they pass over,
-// respond to the pointer, and parallax on scroll. The grid covers everything; the
-// hero ascii sits on its own opaque panel (see GridArt.astro), so the matrix never
-// overlaps it. Kept dim enough that body text stays readable.
+// Backdrop.astro — a faint, rapidly-flickering character field in the margins only.
+// The centre column (body text + hero ascii) is masked clear, so glyphs live only in
+// the periphery, like memorable.sh. Each glyph changes rapidly; the cursor lights up
+// the glyphs around it in neon (blue -> pink). Nothing shows outside the margins.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -15,8 +13,27 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
-    z-index: -1; /* behind content, above the page background colour */
+    z-index: -1;
     pointer-events: none;
+    /* clear the centre content column; show only in the margins, softly faded */
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000,
+      #000 calc(50% - 540px),
+      transparent calc(50% - 410px),
+      transparent calc(50% + 410px),
+      #000 calc(50% + 540px),
+      #000
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000,
+      #000 calc(50% - 540px),
+      transparent calc(50% - 410px),
+      transparent calc(50% + 410px),
+      #000 calc(50% + 540px),
+      #000
+    );
   }
 </style>
 
@@ -25,32 +42,26 @@
   const ctx = cv?.getContext('2d');
   if (cv && ctx) {
     const GLYPHS = '#S|*/{}()+\\B0@;:<>~X%=&$!?'.split('');
-    const CELL = 16; // px
+    const LEN = GLYPHS.length;
+    const CELL = 16;
     const FONT = 13;
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
-    const DIM: [number, number, number] = [110, 140, 200]; // faint resting glyph colour
+    const DIM: [number, number, number] = [95, 115, 165]; // faint ambient glyphs
+    const CLEAR = 400; // half-width of the cleared centre band (px)
 
     let W = 0,
       H = 0,
       cols = 0,
       rows = 0;
     let px = -9999,
-      py = -9999,
-      scroll = 0;
+      py = -9999;
 
-    // stable per-cell glyph: a hash so the matrix looks fixed while the glow moves
-    const glyphAt = (c: number, r: number) => {
-      const h = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
-      return GLYPHS[Math.floor((h - Math.floor(h)) * GLYPHS.length)];
-    };
-
-    // smooth slow-moving pseudo-noise in 0..1 (layered sines) used to carve streaks
-    const noise = (x: number, y: number, t2: number) => {
-      const a = Math.sin(x * 0.22 + t2 * 0.55) * Math.cos(y * 0.19 - t2 * 0.4);
-      const b = Math.sin((x + y) * 0.13 - t2 * 0.3);
-      const d = Math.sin(x * 0.07 - y * 0.11 + t2 * 0.22);
-      return (a + b + d) / 6 + 0.5;
+    const frac = (n: number) => n - Math.floor(n);
+    // a rapidly-changing glyph: each cell flips glyph several times a second, desynced
+    const glyphAt = (c: number, r: number, bucket: number) => {
+      const h = Math.sin(c * 31.7 + r * 13.3 + bucket * 97.13) * 43758.5453;
+      return GLYPHS[Math.floor(frac(h) * LEN)];
     };
 
     const resize = () => {
@@ -68,14 +79,7 @@
       rows = Math.ceil(H / CELL) + 1;
     };
 
-    // drifting neon blobs on slow Lissajous paths (2 blue, 2 pink)
-    const BLOBS = [
-      { col: BLUE, ax: 0.4, ay: 0.34, sx: 0.038, sy: 0.027, phx: 0.0, phy: 1.1, R: 250, i: 1.0 },
-      { col: PINK, ax: 0.36, ay: 0.38, sx: 0.029, sy: 0.044, phx: 2.1, phy: 0.4, R: 230, i: 1.0 },
-      { col: PINK, ax: 0.44, ay: 0.3, sx: 0.047, sy: 0.033, phx: 4.0, phy: 2.7, R: 210, i: 0.9 },
-    ];
-
-    const FPS = 24;
+    const FPS = 30;
     const STEP = 1000 / FPS;
     let t = 0;
     let last = 0;
@@ -90,49 +94,36 @@
       t += (now - last) / 1000;
       last = now;
 
-      // blob positions this frame (+ pointer as a brighter neutral blob)
-      const lights = BLOBS.map((b) => ({
-        x: W * (0.5 + b.ax * Math.sin(t * b.sx + b.phx)),
-        y: H * (0.5 + b.ay * Math.sin(t * b.sy + b.phy)) + scroll * 0.12,
-        col: b.col,
-        R2: b.R * b.R,
-        i: b.i,
-      }));
-      lights.push({ x: px, y: py, col: [200, 150, 255], R2: 170 * 170, i: 1.4 });
-
       ctx.clearRect(0, 0, W, H);
-      const rowShift = Math.floor((scroll * 0.25) / CELL); // gentle parallax scroll of the matrix
+      const cx0 = W / 2;
       for (let r = 0; r < rows; r++) {
         const sy = r * CELL;
         for (let c = 0; c < cols; c++) {
           const sx = c * CELL;
-          let gw = 0,
-            gr = 0,
-            gg = 0,
-            gb = 0,
-            glow = 0;
-          for (const L of lights) {
-            const dx = sx - L.x;
-            const dy = sy - L.y;
-            let w = L.R2 / (L.R2 + dx * dx + dy * dy);
-            w *= w; // tighten the falloff
-            glow += w * L.i;
-            gw += w;
-            gr += w * L.col[0];
-            gg += w * L.col[1];
-            gb += w * L.col[2];
+          if (Math.abs(sx - cx0) < CLEAR) continue; // keep the centre column empty
+
+          // per-cell rapid flicker (desynced so it doesn't blink in unison)
+          const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
+          const bucket = Math.floor(t * 11 + off * 9);
+          const g = glyphAt(c, r, bucket);
+
+          // ambient faint glyph + bright neon accent around the cursor
+          const dx = sx - px;
+          const dy = sy - py;
+          const b = Math.exp(-(dx * dx + dy * dy) / (190 * 190));
+          let R = DIM[0],
+            G = DIM[1],
+            B = DIM[2];
+          let alpha = 0.09;
+          if (b > 0.002) {
+            const hue = 0.5 + 0.5 * Math.sin(sx * 0.02 + t * 0.4);
+            R = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
+            G = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
+            B = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
+            alpha = Math.min(0.62, 0.09 + b * 0.6);
           }
-          if (glow < 0.04) continue; // outside the glow the page stays dark (no full matrix)
-          // carve the glow into organic, mostly-horizontal streaks so it never reads as a solid field
-          const n = noise(c * 0.4, (r + rowShift) * 0.95, t * 0.3);
-          const lit = glow * (0.3 + 0.9 * n);
-          if (lit < 0.2) continue; // ragged edges -> sparse, random-looking patches
-          const R = gw > 0.0008 ? gr / gw : DIM[0];
-          const G = gw > 0.0008 ? gg / gw : DIM[1];
-          const B = gw > 0.0008 ? gb / gw : DIM[2];
-          const alpha = Math.min(0.62, (lit - 0.2) * 1.0);
           ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${alpha})`;
-          ctx.fillText(glyphAt(c, r + rowShift), sx, sy);
+          ctx.fillText(g, sx, sy);
         }
       }
     };
@@ -144,9 +135,6 @@
     window.addEventListener('pointerleave', () => {
       px = -9999;
       py = -9999;
-    });
-    window.addEventListener('scroll', () => {
-      scroll = window.scrollY;
     });
     let rt = 0;
     window.addEventListener('resize', () => {
