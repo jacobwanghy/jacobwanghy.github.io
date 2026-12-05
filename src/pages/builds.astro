@@ -5,6 +5,8 @@ import Base from '../layouts/Base.astro';
 // (better blank than invented). `result` is a single concrete outcome.
 interface Build {
   name: string;
+  /** if set, the name itself links here */
+  href?: string;
   year?: string;
   desc: string;
   result?: string;
@@ -17,18 +19,18 @@ const groups: { title: string; items: Build[] }[] = [
     items: [
       {
         name: 'solvere',
+        href: 'https://solvere.sg',
         year: '2026',
-        desc: 'compliance training films for mas-regulated financial institutions.',
+        desc: 'gamified compliance training for mas-regulated financial institutions.',
         result:
-          '15+ financial institutions as clients, $300k angel pre-seed. 6 figures in revenue within 3 months of launch.',
-        links: [{ label: 'solvere.sg', href: 'https://solvere.sg' }],
+          '$300k angel pre-seed, generated 6-figure ARR within 3 months of launch through 15+ financial institutions.',
       },
       {
         name: 'dronaqua',
         year: '2024-2026',
         desc: 'solar-powered drones that detect and treat pfas in water.',
         result:
-          'utility patent, $30k+ across 7 grants, supplied sg gov. conrad challenge finalist; $1.1m+ academic scholarships.',
+          'patented & supplied sg gov; received $1.1m+ in academic scholarships & $30k across 7 grants.',
       },
     ],
   },
@@ -38,7 +40,7 @@ const groups: { title: string; items: Build[] }[] = [
       {
         name: 'nus',
         year: '2023-2026',
-        desc: 'algorithmically constructed 160 years of us state-level macro data; received $100k AcRF grant & presented at nber',
+        desc: 'constructed 160 years of us state-level macro data; received $100k AcRF grant & presented at nber',
       },
       {
         name: 'mit',
@@ -123,7 +125,13 @@ const groups: { title: string; items: Build[] }[] = [
             {g.items.map((b) => (
               <li class="build">
                 <div class="build-head">
-                  <span class="name">{b.name}</span>
+                  {b.href ? (
+                    <a class="name" href={b.href} target="_blank" rel="noopener">
+                      {b.name}
+                    </a>
+                  ) : (
+                    <span class="name">{b.name}</span>
+                  )}
                   {b.year && <span class="year">{b.year}</span>}
                 </div>
                 <p class="desc">{b.desc}</p>
