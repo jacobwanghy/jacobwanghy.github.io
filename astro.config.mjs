@@ -6,8 +6,12 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://jacobwang.space',
   trailingSlash: 'ignore',
+  // the old /builds page is now /prev — keep old links working
+  redirects: {
+    '/builds': '/prev',
+  },
   build: {
-    // Emit clean URLs: /builds instead of /builds/index.html where possible.
+    // Emit clean URLs: /prev instead of /prev/index.html where possible.
     format: 'directory',
   },
 });
