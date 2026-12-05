@@ -7,6 +7,8 @@ interface Build {
   name: string;
   /** if set, the name itself links here */
   href?: string;
+  /** role/title shown after the name, e.g. "founder & ceo" */
+  role?: string;
   year?: string;
   desc: string;
   result?: string;
@@ -20,6 +22,7 @@ const groups: { title: string; items: Build[] }[] = [
       {
         name: 'solvere',
         href: 'https://solvere.sg',
+        role: 'founder & ceo',
         year: '2026',
         desc: 'gamified compliance training for mas-regulated financial institutions.',
         result:
@@ -27,6 +30,7 @@ const groups: { title: string; items: Build[] }[] = [
       },
       {
         name: 'dronaqua',
+        role: 'cofounder & director',
         year: '2024-2026',
         desc: 'solar-powered drones that detect and treat pfas in water.',
         result:
@@ -39,16 +43,19 @@ const groups: { title: string; items: Build[] }[] = [
     items: [
       {
         name: 'nus',
+        role: 'research assistant',
         year: '2023-2026',
         desc: 'constructed 160 years of us state-level macro data; received $100k AcRF grant & presented at nber',
       },
       {
         name: 'mit',
+        role: 'researcher',
         year: '2024',
         desc: 'built and backtested a long-short strategy on text data; 1.45 sharpe in backtest.',
       },
       {
         name: 'dymon asia',
+        role: 'quant research intern',
         year: '2024',
         desc: 'built systematic macro factor signals, adding 15bp to annualised alpha on treasury book',
       },
@@ -125,13 +132,16 @@ const groups: { title: string; items: Build[] }[] = [
             {g.items.map((b) => (
               <li class="build">
                 <div class="build-head">
-                  {b.href ? (
-                    <a class="name" href={b.href} target="_blank" rel="noopener">
-                      {b.name}
-                    </a>
-                  ) : (
-                    <span class="name">{b.name}</span>
-                  )}
+                  <span class="name-line">
+                    {b.href ? (
+                      <a class="name" href={b.href} target="_blank" rel="noopener">
+                        {b.name}
+                      </a>
+                    ) : (
+                      <span class="name">{b.name}</span>
+                    )}
+                    {b.role && <span class="role">, {b.role}</span>}
+                  </span>
                   {b.year && <span class="year">{b.year}</span>}
                 </div>
                 <p class="desc">{b.desc}</p>
@@ -186,6 +196,9 @@ const groups: { title: string; items: Build[] }[] = [
   }
   .name {
     font-weight: 600;
+  }
+  .role {
+    color: var(--muted);
   }
   .year {
     font-family: var(--mono);
