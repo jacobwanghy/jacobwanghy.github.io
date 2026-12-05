@@ -1,9 +1,9 @@
 ---
-// Backdrop.astro — glyphs only inside a fixed, random set of streaks/blobs that
-// cover ~1/3 of the screen; the rest of the page is permanently empty (no glyph even
-// on hover). Inside those regions a few characters flicker rapidly, and the cursor
-// lights them up in neon (blue -> pink). The hero keeps its navy halo so nothing
-// draws over it; a same-colour text-shadow keeps body text legible.
+// Backdrop.astro — glyphs live only inside 3-4 large, distinct sections (fixed
+// positions, organic wobbled edges) that together cover ~40% of the screen; the rest
+// is permanently empty, no glyph even on hover. Inside the sections a few characters
+// flicker rapidly, and the cursor lights them in neon (blue -> pink). The hero keeps
+// its navy halo so nothing draws over it; a same-colour text-shadow keeps text legible.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -30,7 +30,13 @@
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
     const DIM: [number, number, number] = [95, 115, 165];
-    const TH = 0.61; // higher -> fewer/smaller regions
+    // 3-4 big sections: [centreX frac, centreY frac, radius frac of min dim, seed]
+    const BLOBS: [number, number, number, number][] = [
+      [0.13, 0.56, 0.28, 1], // left, mid-lower
+      [0.87, 0.37, 0.24, 3], // right, upper-mid
+      [0.34, 0.9, 0.23, 5], // bottom-left
+      [0.8, 0.83, 0.21, 7], // bottom-right
+    ];
 
     let W = 0,
       H = 0,
@@ -41,13 +47,11 @@
     let mask = new Float32Array(0); // fixed per-cell region strength (0 = never any glyph)
 
     const frac = (n: number) => n - Math.floor(n);
-
-    // a fixed field of blobs + horizontal streaks, in 0..1
-    const field = (x: number, y: number) => {
-      const b1 = Math.sin(x * 0.006 + 1.3) * Math.cos(y * 0.009 - 0.7); // blobs
-      const b2 = Math.sin(x * 0.019 - 2.1) * Math.cos(y * 0.0035 + 1.1); // horizontal streaks
-      const b3 = Math.sin(x * 0.011 + y * 0.013 + 0.5); // diagonal
-      return (b1 * 0.9 + b2 * 0.85 + b3 * 0.55) / 2.3 / 2 + 0.5;
+    const noise = (x: number, y: number) => {
+      const a = Math.sin(x * 0.22 + 1.0) * Math.cos(y * 0.19 - 0.5);
+      const b = Math.sin((x + y) * 0.13 - 0.3);
+      const d = Math.sin(x * 0.07 - y * 0.11 + 0.2);
+      return (a + b + d) / 6 + 0.5;
     };
 
     const resize = () => {
@@ -63,11 +67,22 @@
       ctx.textBaseline = 'top';
       cols = Math.ceil(W / CELL) + 1;
       rows = Math.ceil(H / CELL) + 1;
+      const minDim = Math.min(W, H);
       mask = new Float32Array(cols * rows);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          const m = field(c * CELL, r * CELL);
-          mask[r * cols + c] = m > TH ? Math.min(1, (m - TH) / 0.08) : 0; // soft edge
+          const x = c * CELL;
+          const y = r * CELL;
+          let best = -1;
+          for (const [fx, fy, Rf, s] of BLOBS) {
+            const dx = x - fx * W;
+            const dy = y - fy * H;
+            const d = Math.sqrt(dx * dx + dy * dy);
+            const wob = 0.78 + 0.45 * noise(x * 0.006 + s * 10, y * 0.006 + s * 5); // organic edge
+            const v = 1 - d / (Rf * minDim * wob);
+            if (v > best) best = v;
+          }
+          mask[r * cols + c] = best > 0 ? Math.min(1, best / 0.16) : 0; // soft inner edge
         }
       }
     };
@@ -92,14 +107,13 @@
         const sy = r * CELL;
         for (let c = 0; c < cols; c++) {
           const e = mask[r * cols + c];
-          if (e <= 0) continue; // outside the fixed regions: always empty
+          if (e <= 0) continue; // outside the sections: always empty
 
           const sx = c * CELL;
           const dx = sx - px;
           const dy = sy - py;
           const cur = Math.exp(-(dx * dx + dy * dy) / (175 * 175));
 
-          // sparse rapid twinkle inside the regions, denser under the cursor
           const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
           const bucket = Math.floor(t * 13 + off * 11);
           const density = (0.42 + cur * 0.5) * e;
