@@ -123,7 +123,6 @@
       for (const s of streams) drawStream(s);
     };
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const FPS = 30;
     const STEP = 1000 / FPS;
     let last = 0;
@@ -148,23 +147,15 @@
       draw();
     };
 
-    // reduced motion: a single faint static frame (streams at rest, no animation)
-    const staticFrame = () => {
-      for (const s of streams) s.y = Math.random() * rows;
-      draw();
-    };
-
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = window.setTimeout(() => {
-        resize();
-        if (reduce.matches) staticFrame();
-      }, 150);
+      rt = window.setTimeout(resize, 150);
     });
 
+    // animate on every device (the subtle motion is intentional; iOS Low Power Mode
+    // forces prefers-reduced-motion, which would otherwise freeze the rain)
     resize();
-    if (reduce.matches) staticFrame();
-    else requestAnimationFrame(frame);
+    requestAnimationFrame(frame);
   }
 </script>
