@@ -2,8 +2,10 @@
 // GridArt.astro — the homepage hero: an AI data center losing power. Three server
 // racks fed by a power line from a battery; most of the power leaves as waste heat.
 // Three stacked layers so the colours read instantly: grey structure, green power
-// in, amber power lost. SSR paints a still frame (also the no-JS / reduced-motion
-// state); the client animates the pulses, the blinking LEDs, and the rising waste.
+// in, amber power lost. SSR paints a still frame (the no-JS fallback); the client
+// animates the pulses, the blinking LEDs, and the rising waste on every device
+// (the motion is subtle and decorative, so it is not gated by reduced-motion,
+// which iOS Low Power Mode would otherwise force on and freeze the hero).
 // Click to pause.
 import { structureFrame, staticPower, staticLoss } from '../scripts/heroes/datacenter';
 
@@ -69,9 +71,6 @@ const loss = staticLoss();
     const pEl = fig.querySelector<HTMLPreElement>('.l-power');
     const lEl = fig.querySelector<HTMLPreElement>('.l-loss');
     if (!pEl || !lEl) return;
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) return;
 
     let t = 0;
     let last = 0;
