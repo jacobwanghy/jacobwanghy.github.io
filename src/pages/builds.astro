@@ -132,16 +132,13 @@ const groups: { title: string; items: Build[] }[] = [
             {g.items.map((b) => (
               <li class="build">
                 <div class="build-head">
-                  <span class="name-line">
-                    {b.href ? (
-                      <a class="name" href={b.href} target="_blank" rel="noopener">
-                        {b.name}
-                      </a>
+                  <span class="name-line">{
+                    b.href ? (
+                      <a class="name" href={b.href} target="_blank" rel="noopener">{b.name}</a>
                     ) : (
                       <span class="name">{b.name}</span>
-                    )}
-                    {b.role && <span class="role">, {b.role}</span>}
-                  </span>
+                    )
+                  }{b.role && <span class="role">, {b.role}</span>}</span>
                   {b.year && <span class="year">{b.year}</span>}
                 </div>
                 <p class="desc">{b.desc}</p>
