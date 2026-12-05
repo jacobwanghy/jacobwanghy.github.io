@@ -1,6 +1,7 @@
 ---
 // Base.astro — shared document shell: fonts, meta, OG/Twitter tags, nav, footer.
 import '../styles/global.css';
+import Backdrop from '../components/Backdrop.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -65,6 +66,7 @@ const navLinks = [
     />
   </head>
   <body>
+    <Backdrop />
     {
       nav && (
         <nav class="topnav">

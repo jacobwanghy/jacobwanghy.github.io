@@ -1,0 +1,149 @@
+---
+// Backdrop.astro — a quiet full-viewport neon ascii-grid texture behind the page,
+// in the spirit of memorable.sh: a monospace glyph grid whose density flows with
+// slow-moving noise, brightens softly around the pointer, and drifts a little as
+// you scroll. Recoloured neon blue -> neon pink. It is masked (and skipped) out of
+// the central content column, so the hero ascii and body text stay clean and easy
+// to read; the texture only lives in the side margins.
+---
+
+<canvas id="bg-ascii" aria-hidden="true"></canvas>
+
+<style>
+  #bg-ascii {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1; /* behind all content, in front of the page background colour */
+    pointer-events: none; /* never intercept clicks/hover (hero stays clickable) */
+    /* keep the texture out of the centre column (content + hero); fade it in toward the margins */
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000,
+      #000 calc(50% - 480px),
+      transparent calc(50% - 380px),
+      transparent calc(50% + 380px),
+      #000 calc(50% + 480px),
+      #000
+    );
+    mask-image: linear-gradient(
+      90deg,
+      #000,
+      #000 calc(50% - 480px),
+      transparent calc(50% - 380px),
+      transparent calc(50% + 380px),
+      #000 calc(50% + 480px),
+      #000
+    );
+  }
+</style>
+
+<script>
+  const cv = document.getElementById('bg-ascii') as HTMLCanvasElement | null;
+  const ctx = cv?.getContext('2d');
+  if (cv && ctx) {
+    // sparse -> dense; includes the memorable.sh-style glyphs (+ x X 8 0 @ # % $ S)
+    const GLYPHS = ' .:+=xX*oS8%#$@'.split('');
+    const CELL = 15; // px per cell
+    const BLUE: [number, number, number] = [40, 205, 255]; // neon blue
+    const PINK: [number, number, number] = [255, 60, 205]; // neon pink
+    const CLEAR = 370; // half-width of the cleared centre band (px)
+
+    let W = 0,
+      H = 0,
+      cols = 0,
+      rows = 0;
+    let px = -9999,
+      py = -9999;
+    let scroll = 0;
+
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cv.width = Math.floor(W * dpr);
+      cv.height = Math.floor(H * dpr);
+      cv.style.width = W + 'px';
+      cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = `13px ui-monospace, 'SF Mono', Menlo, monospace`;
+      ctx.textBaseline = 'top';
+      cols = Math.ceil(W / CELL) + 1;
+      rows = Math.ceil(H / CELL) + 1;
+    };
+
+    // smooth, slow-moving pseudo-noise in 0..1 (layered sines; cheap, no deps)
+    const noise = (x: number, y: number, t: number) => {
+      const a = Math.sin(x * 0.22 + t * 0.55) * Math.cos(y * 0.19 - t * 0.4);
+      const b = Math.sin((x + y) * 0.13 - t * 0.3);
+      const c = Math.sin(x * 0.07 - y * 0.11 + t * 0.22);
+      return (a + b + c) / 6 + 0.5;
+    };
+    const hueNoise = (x: number, y: number, t: number) =>
+      Math.sin(x * 0.05 - y * 0.045 + t * 0.12) * 0.5 + 0.5;
+
+    const FPS = 24;
+    const STEP = 1000 / FPS;
+    let t = 0;
+    let last = 0;
+
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (document.hidden) {
+        last = now;
+        return;
+      }
+      if (now - last < STEP) return;
+      t += (now - last) / 1000;
+      last = now;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx0 = W / 2;
+      const drift = scroll * 0.02; // gentle scroll-tied drift
+      for (let r = 0; r < rows; r++) {
+        const sy = r * CELL;
+        for (let c = 0; c < cols; c++) {
+          const sx = c * CELL;
+          if (Math.abs(sx - cx0) < CLEAR) continue; // skip the centre column entirely
+          let v = noise(c * 0.5, r * 0.5 + drift, t);
+          // soft brighter falloff around the pointer
+          const dx = sx - px;
+          const dy = sy - py;
+          const boost = Math.exp(-(dx * dx + dy * dy) / (130 * 130));
+          v = Math.min(1, v + boost * 0.85);
+          if (v < 0.4) continue; // keep it sparse and quiet
+          const g = GLYPHS[Math.min(GLYPHS.length - 1, (v * GLYPHS.length) | 0)];
+          if (g === ' ') continue;
+          const hn = hueNoise(c * 0.5, r * 0.5, t);
+          const R = (BLUE[0] + (PINK[0] - BLUE[0]) * hn) | 0;
+          const G = (BLUE[1] + (PINK[1] - BLUE[1]) * hn) | 0;
+          const B = (BLUE[2] + (PINK[2] - BLUE[2]) * hn) | 0;
+          const alpha = Math.min(0.32, (0.05 + (v - 0.4) * 0.28) * (0.7 + boost * 1.1));
+          ctx.fillStyle = `rgba(${R},${G},${B},${alpha})`;
+          ctx.fillText(g, sx, sy);
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', (e) => {
+      px = e.clientX;
+      py = e.clientY;
+    });
+    window.addEventListener('pointerleave', () => {
+      px = -9999;
+      py = -9999;
+    });
+    window.addEventListener('scroll', () => {
+      scroll = window.scrollY;
+    });
+    let rt = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = window.setTimeout(resize, 150);
+    });
+
+    resize();
+    requestAnimationFrame(frame);
+  }
+</script>
