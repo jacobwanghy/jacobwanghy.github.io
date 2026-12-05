@@ -24,17 +24,13 @@ const groups: { title: string; items: Build[] }[] = [
         href: 'https://solvere.sg',
         role: 'founder & ceo',
         year: '2026',
-        desc: 'gamified compliance training for mas-regulated financial institutions.',
-        result:
-          'serviced 15+ financial institutions; raised $300k angel pre-seed & generated 6-figure ARR.',
+        desc: 'gamified mas compliance training; 15+ institutions, $300k pre-seed, 6-figure arr',
       },
       {
         name: 'dronaqua',
         role: 'cofounder & ceo',
         year: '2024-2026',
-        desc: 'solar-powered drones that detect and treat pfas in water.',
-        result:
-          'patented & supplied sg gov; received $1.1m+ in academic scholarships & $30k across 7 grants.',
+        desc: 'patented pfas-treating drones; supplied sg gov, $1.1m+ in scholarships, $30k in grants',
       },
     ],
   },
@@ -66,39 +62,32 @@ const groups: { title: string; items: Build[] }[] = [
     items: [
       {
         name: 'headroom',
+        href: 'https://github.com/jacobwanghy/headroom',
         year: '2026',
-        desc: 'open-source estimator of hosting capacity and curtailment for flexible large loads',
-        result: 'built on my ieee pes flexible-connection method',
-        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/headroom' }],
+        desc: 'open-source hosting-capacity and curtailment estimator, built on my ieee pes method',
       },
       {
         name: 'hist-ocr',
+        href: 'https://github.com/jacobwanghy/hist-ocr',
         year: '2026',
-        desc: 'ocr pipeline converting scanned historical statistical tables into validated csvs',
-        result: 'open-source rebuild of a tool first written for research at nus',
-        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/hist-ocr' }],
+        desc: 'open-source ocr turning scanned historical tables into validated csvs, built for nus',
       },
       {
         name: 'flexible-load-hc',
+        href: 'https://github.com/jacobwanghy/flexible-load-hc',
         year: '2026',
-        desc: 'hosting-capacity gains and curtailment burden of flexible connections for large mv loads',
-        result: 'submitted to ieee pes general meeting 2027',
-        links: [{ label: 'github', href: 'https://github.com/jacobwanghy/flexible-load-hc' }],
+        desc: 'hosting capacity of flexible connections for large mv loads; submitted to ieee pes gm 2027',
       },
       {
         name: 'modular multi-media cherenkov detector',
         year: '2025',
-        desc: 'proof of principle for a multi-media cherenkov particle detector',
-        result: 'research with the european organization for nuclear research',
+        desc: 'proof of principle for a multi-media cherenkov particle detector, with cern',
       },
       {
         name: 'neutron spallation analysis',
+        href: 'https://inspirehep.net/literature/2788078',
         year: '2024',
-        desc: 'analysis of neutron spallation of spherical target geometries',
-        result: 'research with the european spallation source',
-        links: [
-          { label: 'inspirehep', href: 'https://inspirehep.net/literature/2788078' },
-        ],
+        desc: 'neutron spallation of spherical target geometries, with the european spallation source',
       },
     ],
   },
@@ -194,11 +183,20 @@ const groups: { title: string; items: Build[] }[] = [
   .name {
     font-weight: 600;
   }
-  /* a linked name reads exactly like the plain names, just clickable */
-  a.name,
+  /* a linked name = plain name + a thin underline in the text colour; no accent
+     colour, no hover change, no icons */
+  a.name {
+    color: inherit;
+    border-bottom: none;
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
   a.name:hover {
     color: inherit;
     border-bottom: none;
+    text-decoration-color: currentColor;
   }
   .role {
     color: var(--muted);
