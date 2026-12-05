@@ -28,7 +28,7 @@
     const LEN = GLYPHS.length;
     const CELL = 14;
     const FONT = 13;
-    const MAXA = 0.28; // hard opacity cap
+    const MAXA = 0.36; // hard opacity cap
     const BLUEGREY: [number, number, number] = [120, 140, 170];
     const PURPLE: [number, number, number] = [140, 120, 180];
 
@@ -59,7 +59,7 @@
         streams.push({
           x,
           y: -Math.random() * rows * 1.8 - 2,
-          sp: 12 + Math.random() * 6, // ~40% slower than before, +-20% per stream
+          sp: 16 + Math.random() * 8, // ~30% faster, +-20% per stream
           tl: 16 + Math.random() * 26,
           col: Math.random() < 0.5 ? BLUEGREY : PURPLE,
           mul: 1,
@@ -141,7 +141,7 @@
         s.y += s.sp * dt;
         if (s.y - s.tl > rows) {
           s.y = -Math.random() * rows * 1.8 - 2;
-          s.sp = 12 + Math.random() * 6;
+          s.sp = 16 + Math.random() * 8;
           s.tl = 16 + Math.random() * 26;
         }
       }
