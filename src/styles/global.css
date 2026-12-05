@@ -97,6 +97,10 @@ body {
   transition: background 0.3s ease, color 0.3s ease;
   /* the whole site reads lowercase */
   text-transform: lowercase;
+  /* soft same-colour halo so text stays legible over the ascii-matrix backdrop */
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 3px var(--bg);
 }
 
 main {

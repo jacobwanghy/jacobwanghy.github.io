@@ -26,6 +26,8 @@ const loss = staticLoss();
   .grid-art {
     margin: 0.5rem 0 4.2rem;
     cursor: pointer;
+    /* opaque navy halo so the matrix backdrop never shows through the hero ascii */
+    background: radial-gradient(120% 150% at 50% 50%, var(--bg) 58%, transparent 100%);
   }
   .stack {
     position: relative;
