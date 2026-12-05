@@ -1,8 +1,9 @@
 ---
-// Backdrop.astro — a faint, rapidly-flickering character field in the margins only.
-// The centre column (body text + hero ascii) is masked clear, so glyphs live only in
-// the periphery, like memorable.sh. Each glyph changes rapidly; the cursor lights up
-// the glyphs around it in neon (blue -> pink). Nothing shows outside the margins.
+// Backdrop.astro — random, non-uniform glyph splotches: a ragged streak of
+// flickering characters runs through the middle of the page (through the text), with
+// a few random blobs elsewhere; everywhere else is empty. Nothing is gridded or
+// columnar. Wherever the cursor goes it lights a dense neon patch (blue -> pink).
+// The hero sits on its own navy halo; a same-colour text-shadow keeps text legible.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -15,25 +16,6 @@
     height: 100vh;
     z-index: -1;
     pointer-events: none;
-    /* clear the centre content column; show only in the margins, softly faded */
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      #000,
-      #000 calc(50% - 540px),
-      transparent calc(50% - 410px),
-      transparent calc(50% + 410px),
-      #000 calc(50% + 540px),
-      #000
-    );
-    mask-image: linear-gradient(
-      90deg,
-      #000,
-      #000 calc(50% - 540px),
-      transparent calc(50% - 410px),
-      transparent calc(50% + 410px),
-      #000 calc(50% + 540px),
-      #000
-    );
   }
 </style>
 
@@ -43,12 +25,11 @@
   if (cv && ctx) {
     const GLYPHS = '#S|*/{}()+\\B0@;:<>~X%=&$!?'.split('');
     const LEN = GLYPHS.length;
-    const CELL = 16;
+    const CELL = 18;
     const FONT = 13;
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
-    const DIM: [number, number, number] = [95, 115, 165]; // faint ambient glyphs
-    const CLEAR = 400; // half-width of the cleared centre band (px)
+    const DIM: [number, number, number] = [95, 115, 165];
 
     let W = 0,
       H = 0,
@@ -58,10 +39,11 @@
       py = -9999;
 
     const frac = (n: number) => n - Math.floor(n);
-    // a rapidly-changing glyph: each cell flips glyph several times a second, desynced
-    const glyphAt = (c: number, r: number, bucket: number) => {
-      const h = Math.sin(c * 31.7 + r * 13.3 + bucket * 97.13) * 43758.5453;
-      return GLYPHS[Math.floor(frac(h) * LEN)];
+    const noise = (x: number, y: number, tt: number) => {
+      const a = Math.sin(x * 0.22 + tt * 0.5) * Math.cos(y * 0.19 - tt * 0.4);
+      const b = Math.sin((x + y) * 0.13 - tt * 0.3);
+      const d = Math.sin(x * 0.07 - y * 0.11 + tt * 0.22);
+      return (a + b + d) / 6 + 0.5;
     };
 
     const resize = () => {
@@ -95,32 +77,44 @@
       last = now;
 
       ctx.clearRect(0, 0, W, H);
-      const cx0 = W / 2;
+      const streakY = H * 0.52;
+      const streakH = H * 0.17;
       for (let r = 0; r < rows; r++) {
         const sy = r * CELL;
         for (let c = 0; c < cols; c++) {
           const sx = c * CELL;
-          if (Math.abs(sx - cx0) < CLEAR) continue; // keep the centre column empty
 
-          // per-cell rapid flicker (desynced so it doesn't blink in unison)
-          const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
-          const bucket = Math.floor(t * 11 + off * 9);
-          const g = glyphAt(c, r, bucket);
-
-          // ambient faint glyph + bright neon accent around the cursor
+          // a ragged horizontal streak through the middle (through the text)
+          const band = Math.exp(-((sy - streakY) * (sy - streakY)) / (streakH * streakH));
+          const streak = band * Math.max(0, noise(c * 0.22, r * 0.45, t * 0.4) - 0.28) * 1.7;
+          // sparse random blobs anywhere else
+          const splotch = Math.max(0, noise(c * 0.12, r * 0.14, t * 0.22) - 0.66) * 3.2;
+          // cursor patch, wherever it is
           const dx = sx - px;
           const dy = sy - py;
-          const b = Math.exp(-(dx * dx + dy * dy) / (190 * 190));
+          const cur = Math.exp(-(dx * dx + dy * dy) / (175 * 175));
+
+          const L = Math.max(streak, splotch) + cur * 1.3;
+          if (L < 0.22) continue; // empty everywhere the field is low
+
+          // keep lit regions sparse + rapidly twinkling (lit state + glyph both flip)
+          const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
+          const bucket = Math.floor(t * 13 + off * 11);
+          const density = Math.min(0.82, 0.25 + L * 0.6);
+          if (frac(Math.sin(c * 45.1 + r * 91.7 + bucket * 13.91) * 43758.5453) > density) continue;
+          const gh = Math.sin(c * 31.7 + r * 13.3 + bucket * 97.13) * 43758.5453;
+          const g = GLYPHS[Math.floor(frac(gh) * LEN)];
+
           let R = DIM[0],
             G = DIM[1],
-            B = DIM[2];
-          let alpha = 0.09;
-          if (b > 0.002) {
+            B = DIM[2],
+            alpha = Math.min(0.4, 0.09 + L * 0.16);
+          if (cur > 0.02) {
             const hue = 0.5 + 0.5 * Math.sin(sx * 0.02 + t * 0.4);
             R = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
             G = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
             B = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
-            alpha = Math.min(0.62, 0.09 + b * 0.6);
+            alpha = Math.min(0.62, 0.14 + cur * 0.5);
           }
           ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${alpha})`;
           ctx.fillText(g, sx, sy);
