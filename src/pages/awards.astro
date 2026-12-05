@@ -77,4 +77,11 @@ const groups: { title: string; items: string[] }[] = [
   .group .prev {
     margin-bottom: 0;
   }
+  /* plain lists, no bullets */
+  .group .prev li {
+    padding-left: 0;
+  }
+  .group .prev li::before {
+    display: none;
+  }
 </style>
