@@ -58,7 +58,7 @@
       const add = (x: number) =>
         streams.push({
           x,
-          y: -Math.random() * rows * 1.8 - 2,
+          y: Math.random() * rows * 1.5 - rows * 0.5, // seeded on-screen so streaks show instantly
           sp: 16 + Math.random() * 8, // ~30% faster, +-20% per stream
           tl: 16 + Math.random() * 26,
           col: Math.random() < 0.5 ? BLUEGREY : PURPLE,
