@@ -194,6 +194,12 @@ const groups: { title: string; items: Build[] }[] = [
   .name {
     font-weight: 600;
   }
+  /* a linked name reads exactly like the plain names, just clickable */
+  a.name,
+  a.name:hover {
+    color: inherit;
+    border-bottom: none;
+  }
   .role {
     color: var(--muted);
   }
