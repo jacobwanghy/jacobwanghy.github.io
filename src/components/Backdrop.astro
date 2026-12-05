@@ -1,9 +1,9 @@
 ---
-// Backdrop.astro — glyphs live only inside 3-4 large, distinct sections (fixed
-// positions, organic wobbled edges) that together cover ~40% of the screen; the rest
-// is permanently empty, no glyph even on hover. Inside the sections a few characters
-// flicker rapidly, and the cursor lights them in neon (blue -> pink). The hero keeps
-// its navy halo so nothing draws over it; a same-colour text-shadow keeps text legible.
+// Backdrop.astro — glyphs only inside a fixed set of 5 large, differently-shaped
+// sections (rest of the page always empty). Inside them the characters are packed
+// tight and flicker rapidly (matrix-like), in neon blue -> pink, at a fixed medium
+// brightness. No pointer interaction. The sections stay off the hero ascii; a
+// same-colour text-shadow keeps body text legible.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -25,27 +25,24 @@
   if (cv && ctx) {
     const GLYPHS = '#S|*/{}()+\\B0@;:<>~X%=&$!?'.split('');
     const LEN = GLYPHS.length;
-    const CELL = 18;
-    const FONT = 13;
+    const CELL = 13; // tight spacing
+    const FONT = 12;
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
-    // 3-4 big, differently-shaped sections:
-    // [centreX frac, centreY frac, radius frac of min dim, x-stretch, y-stretch, seed]
+    // sections: [centreX frac, centreY frac, radius frac of min dim, x-stretch, y-stretch, seed]
     const BLOBS: [number, number, number, number, number, number][] = [
-      [0.11, 0.58, 0.2, 0.85, 1.25, 1], // left: kept in the margin, off the prev-list text
-      [0.85, 0.5, 0.24, 1.35, 1.0, 3], // right: stretched sideways into the text
-      [0.46, 0.88, 0.22, 1.35, 0.9, 5], // bottom: wide, nudging up into the lower text
-      [0.91, 0.23, 0.17, 0.85, 1.5, 7], // top-right: tall, rising up beside the hero
-      [0.1, 0.28, 0.2, 1.0, 1.35, 11], // top-left: tall, rising up left of the hero
+      [0.11, 0.58, 0.2, 0.85, 1.25, 1], // left, in the margin (off the text)
+      [0.85, 0.5, 0.24, 1.35, 1.0, 3], // right, stretched into the text
+      [0.46, 0.88, 0.22, 1.35, 0.9, 5], // bottom, wide
+      [0.91, 0.23, 0.17, 0.85, 1.5, 7], // top-right, tall
+      [0.1, 0.28, 0.2, 1.0, 1.35, 11], // top-left, tall
     ];
 
     let W = 0,
       H = 0,
       cols = 0,
       rows = 0;
-    let px = -9999,
-      py = -9999;
-    let mask = new Float32Array(0); // fixed per-cell region strength (0 = never any glyph)
+    let mask = new Float32Array(0);
 
     const frac = (n: number) => n - Math.floor(n);
     const noise = (x: number, y: number) => {
@@ -79,7 +76,6 @@
             const dx = (x - fx * W) / ax;
             const dy = (y - fy * H) / ay;
             const d = Math.sqrt(dx * dx + dy * dy);
-            // two-octave wobble so the edges are irregular, not egg-smooth
             const wob =
               0.66 +
               0.5 * noise(x * 0.006 + s * 10, y * 0.006 + s * 5) +
@@ -87,7 +83,7 @@
             const v = 1 - d / (Rf * minDim * wob);
             if (v > best) best = v;
           }
-          mask[r * cols + c] = best > 0 ? Math.min(1, best / 0.16) : 0; // soft inner edge
+          mask[r * cols + c] = best > 0 ? Math.min(1, best / 0.16) : 0;
         }
       }
     };
@@ -114,42 +110,26 @@
           const e = mask[r * cols + c];
           if (e <= 0) continue; // outside the sections: always empty
 
-          const sx = c * CELL;
-          const dx = sx - px;
-          const dy = sy - py;
-          const cur = Math.exp(-(dx * dx + dy * dy) / (175 * 175));
-
+          // tight packing: most cells lit; rapid flicker of lit-state and glyph
           const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
           const bucket = Math.floor(t * 13 + off * 11);
-          const density = (0.45 + cur * 0.6) * e;
-          if (frac(Math.sin(c * 45.1 + r * 91.7 + bucket * 13.91) * 43758.5453) > density) continue;
+          if (frac(Math.sin(c * 45.1 + r * 91.7 + bucket * 13.91) * 43758.5453) > 0.82 * e) continue;
 
+          const sx = c * CELL;
           const gh = Math.sin(c * 31.7 + r * 13.3 + bucket * 97.13) * 43758.5453;
           const g = GLYPHS[Math.floor(frac(gh) * LEN)];
 
-          // already-coloured: neon blue -> pink across space, brighter + whiter near cursor
           const hue = 0.5 + 0.5 * Math.sin(sx * 0.012 + sy * 0.009 + t * 0.25);
-          let R = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
-          let G = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
-          let B = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
-          R += (255 - R) * cur * 0.55;
-          G += (255 - G) * cur * 0.55;
-          B += (255 - B) * cur * 0.55;
-          const alpha = Math.min(0.78, (0.24 + cur * 0.6) * e);
-          ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${alpha})`;
+          const R = (BLUE[0] + (PINK[0] - BLUE[0]) * hue) | 0;
+          const G = (BLUE[1] + (PINK[1] - BLUE[1]) * hue) | 0;
+          const B = (BLUE[2] + (PINK[2] - BLUE[2]) * hue) | 0;
+          const alpha = 0.46 * e; // fixed, between the old resting and hover levels
+          ctx.fillStyle = `rgba(${R},${G},${B},${alpha})`;
           ctx.fillText(g, sx, sy);
         }
       }
     };
 
-    window.addEventListener('pointermove', (e) => {
-      px = e.clientX;
-      py = e.clientY;
-    });
-    window.addEventListener('pointerleave', () => {
-      px = -9999;
-      py = -9999;
-    });
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
