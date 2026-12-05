@@ -1,9 +1,9 @@
 ---
-// Backdrop.astro — glyphs only inside a fixed set of 5 large, differently-shaped
-// sections (rest of the page always empty). Inside them the characters are packed
-// tight and flicker rapidly (matrix-like), in neon blue -> pink, at a fixed medium
-// brightness. No pointer interaction. The sections stay off the hero ascii; a
-// same-colour text-shadow keeps body text legible.
+// Backdrop.astro — Matrix-style digital rain across the whole page: neon characters
+// stream top -> bottom in columns, each with a bright leading head and a fading
+// trail. Kept sparse (~40% of the glyph area) via random per-column delays and gaps,
+// tight spacing, non-interactive, medium brightness. The hero ascii is skipped (rain
+// never draws over it); a same-colour text-shadow keeps body text legible.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -25,31 +25,26 @@
   if (cv && ctx) {
     const GLYPHS = '#S|*/{}()+\\B0@;:<>~X%=&$!?'.split('');
     const LEN = GLYPHS.length;
-    const CELL = 13; // tight spacing
-    const FONT = 12;
+    const CELL = 14; // tight spacing
+    const FONT = 13;
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
-    // sections: [centreX frac, centreY frac, radius frac of min dim, x-stretch, y-stretch, seed]
-    const BLOBS: [number, number, number, number, number, number][] = [
-      [0.11, 0.58, 0.2, 0.85, 1.25, 1], // left, in the margin (off the text)
-      [0.85, 0.5, 0.24, 1.35, 1.0, 3], // right, stretched into the text
-      [0.46, 0.88, 0.22, 1.35, 0.9, 5], // bottom, wide
-      [0.91, 0.23, 0.17, 0.85, 1.5, 7], // top-right, tall
-      [0.1, 0.28, 0.2, 1.0, 1.35, 11], // top-left, tall
-    ];
 
     let W = 0,
       H = 0,
       cols = 0,
       rows = 0;
-    let mask = new Float32Array(0);
+    let headY = new Float32Array(0);
+    let speed = new Float32Array(0);
+    let trail = new Float32Array(0);
+    const hero = document.querySelector('.grid-art');
 
     const frac = (n: number) => n - Math.floor(n);
-    const noise = (x: number, y: number) => {
-      const a = Math.sin(x * 0.22 + 1.0) * Math.cos(y * 0.19 - 0.5);
-      const b = Math.sin((x + y) * 0.13 - 0.3);
-      const d = Math.sin(x * 0.07 - y * 0.11 + 0.2);
-      return (a + b + d) / 6 + 0.5;
+    // sparse: long random delay above the screen so only ~40% of columns rain at once
+    const reset = (c: number, first: boolean) => {
+      headY[c] = -Math.random() * rows * (first ? 1.6 : 2.3) - 2;
+      speed[c] = 6 + Math.random() * 13; // cells / sec
+      trail[c] = 16 + Math.random() * 30; // trail length in cells
     };
 
     const resize = () => {
@@ -65,27 +60,10 @@
       ctx.textBaseline = 'top';
       cols = Math.ceil(W / CELL) + 1;
       rows = Math.ceil(H / CELL) + 1;
-      const minDim = Math.min(W, H);
-      mask = new Float32Array(cols * rows);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * CELL;
-          const y = r * CELL;
-          let best = -1;
-          for (const [fx, fy, Rf, ax, ay, s] of BLOBS) {
-            const dx = (x - fx * W) / ax;
-            const dy = (y - fy * H) / ay;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            const wob =
-              0.66 +
-              0.5 * noise(x * 0.006 + s * 10, y * 0.006 + s * 5) +
-              0.18 * noise(x * 0.016 + s * 3, y * 0.016 + s * 9);
-            const v = 1 - d / (Rf * minDim * wob);
-            if (v > best) best = v;
-          }
-          mask[r * cols + c] = best > 0 ? Math.min(1, best / 0.16) : 0;
-        }
-      }
+      headY = new Float32Array(cols);
+      speed = new Float32Array(cols);
+      trail = new Float32Array(cols);
+      for (let c = 0; c < cols; c++) reset(c, true);
     };
 
     const FPS = 30;
@@ -100,32 +78,51 @@
         return;
       }
       if (now - last < STEP) return;
-      t += (now - last) / 1000;
+      const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      t += dt;
 
       ctx.clearRect(0, 0, W, H);
-      for (let r = 0; r < rows; r++) {
-        const sy = r * CELL;
-        for (let c = 0; c < cols; c++) {
-          const e = mask[r * cols + c];
-          if (e <= 0) continue; // outside the sections: always empty
+      const hr = hero ? hero.getBoundingClientRect() : null;
 
-          // tight packing: most cells lit; rapid flicker of lit-state and glyph
-          const off = frac(Math.sin(c * 12.9898 + r * 78.233) * 43758.5453);
-          const bucket = Math.floor(t * 13 + off * 11);
-          if (frac(Math.sin(c * 45.1 + r * 91.7 + bucket * 13.91) * 43758.5453) > 0.82 * e) continue;
-
-          const sx = c * CELL;
-          const gh = Math.sin(c * 31.7 + r * 13.3 + bucket * 97.13) * 43758.5453;
-          const g = GLYPHS[Math.floor(frac(gh) * LEN)];
-
-          const hue = 0.5 + 0.5 * Math.sin(sx * 0.012 + sy * 0.009 + t * 0.25);
-          const R = (BLUE[0] + (PINK[0] - BLUE[0]) * hue) | 0;
-          const G = (BLUE[1] + (PINK[1] - BLUE[1]) * hue) | 0;
-          const B = (BLUE[2] + (PINK[2] - BLUE[2]) * hue) | 0;
-          const alpha = 0.46 * e; // fixed, between the old resting and hover levels
-          ctx.fillStyle = `rgba(${R},${G},${B},${alpha})`;
-          ctx.fillText(g, sx, sy);
+      for (let c = 0; c < cols; c++) {
+        headY[c] += speed[c] * dt;
+        if (headY[c] - trail[c] > rows) {
+          reset(c, false);
+          continue;
+        }
+        const hx = c * CELL;
+        const headCell = headY[c];
+        const tl = trail[c];
+        const hue = 0.5 + 0.5 * Math.sin(c * 0.18 + t * 0.08); // blue<->pink streaks
+        const nR = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
+        const nG = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
+        const nB = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
+        const top = Math.max(0, Math.ceil(headCell - tl));
+        const bot = Math.min(rows - 1, Math.floor(headCell));
+        for (let cy = top; cy <= bot; cy++) {
+          const sy = cy * CELL;
+          if (hr && hx > hr.left - 10 && hx < hr.right + 10 && sy > hr.top - 6 && sy < hr.bottom + 6) {
+            continue; // never draw over the hero ascii
+          }
+          const dh = headCell - cy; // 0 at the head, grows up the trail
+          const bk = Math.floor(t * 10 + (c * 2 + cy) * 0.6);
+          const g = GLYPHS[Math.floor(frac(Math.sin(c * 31.7 + cy * 13.3 + bk * 97.13) * 43758.5453) * LEN)];
+          let R: number, G: number, B: number, alpha: number;
+          if (dh < 0.8) {
+            R = nR + (255 - nR) * 0.6; // bright head toward white
+            G = nG + (255 - nG) * 0.6;
+            B = nB + (255 - nB) * 0.6;
+            alpha = 0.72;
+          } else {
+            R = nR;
+            G = nG;
+            B = nB;
+            alpha = (1 - dh / tl) * 0.44;
+          }
+          if (alpha < 0.03) continue;
+          ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${alpha})`;
+          ctx.fillText(g, hx, sy);
         }
       }
     };
