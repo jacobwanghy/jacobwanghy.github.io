@@ -183,20 +183,13 @@ const groups: { title: string; items: Build[] }[] = [
   .name {
     font-weight: 600;
   }
-  /* a linked name = plain name + a thin underline in the text colour; no accent
-     colour, no hover change, no icons */
-  a.name {
-    color: inherit;
-    border-bottom: none;
-    text-decoration: underline;
-    text-decoration-color: currentColor;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
+  /* a linked name reads exactly like a plain name — no underline, no accent,
+     no hover change — just clickable */
+  a.name,
   a.name:hover {
     color: inherit;
     border-bottom: none;
-    text-decoration-color: currentColor;
+    text-decoration: none;
   }
   .role {
     color: var(--muted);
