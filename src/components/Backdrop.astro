@@ -1,9 +1,10 @@
 ---
-// Backdrop.astro — Matrix-style digital rain across the whole page: neon characters
-// stream top -> bottom in columns, each with a bright head and a fading trail. Kept
-// sparse (~40% of the glyph area), tight, non-interactive. The rain passes *behind*
-// the content: it never draws over the hero ascii or any text (their boxes are
-// masked out), so it flows around words the way it does around the hero.
+// Backdrop.astro — restrained Matrix-style rain that FRAMES the content. Streams fall
+// only in the margins (the main content column + 40px each side is masked out with a
+// soft horizontal gradient, so nothing falls behind text or the hero). Opacity is
+// capped low, colours are muted blue-grey / dim purple, streams are few and
+// irregular, and the field fades in/out at the top and bottom of the viewport.
+// prefers-reduced-motion renders a single faint static frame.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -27,45 +28,55 @@
     const LEN = GLYPHS.length;
     const CELL = 14;
     const FONT = 13;
-    const BLUE: [number, number, number] = [60, 210, 255];
-    const PINK: [number, number, number] = [255, 70, 210];
-    const PAD = 3; // px breathing room around text/hero
+    const MAXA = 0.28; // hard opacity cap
+    const BLUEGREY: [number, number, number] = [120, 140, 170];
+    const PURPLE: [number, number, number] = [140, 120, 180];
 
+    type Stream = { x: number; y: number; sp: number; tl: number; col: [number, number, number]; mul: number };
     let W = 0,
       H = 0,
-      cols = 0,
       rows = 0;
-    let headY = new Float32Array(0);
-    let speed = new Float32Array(0);
-    let trail = new Float32Array(0);
-    let blocked = new Uint8Array(0); // cells covered by text/hero -> rain skips them
-    let avoid: Element[] = [];
-    let dirty = true;
+    let clearHalf = 0;
+    let streams: Stream[] = [];
 
     const frac = (n: number) => n - Math.floor(n);
-    const reset = (c: number, first: boolean) => {
-      headY[c] = -Math.random() * rows * (first ? 1.6 : 2.3) - 2;
-      speed[c] = 12 + Math.random() * 26; // cells / sec (2x faster)
-      trail[c] = 16 + Math.random() * 30;
-    };
 
-    const collectAvoid = () => {
-      avoid = Array.from(document.querySelectorAll('main h1, main p, main li, nav a, footer a'));
-      const hero = document.querySelector('.grid-art');
-      if (hero) avoid.push(hero);
+    // horizontal mask: 0 inside the content column (+40px), ramping to 1 over ~120px
+    const colMul = (x: number) => {
+      const dx = Math.abs(x - W / 2);
+      if (dx <= clearHalf) return 0;
+      if (dx >= clearHalf + 120) return 1;
+      return (dx - clearHalf) / 120;
     };
+    // vertical fade: in over the top 80px, out over the bottom 120px
+    const vMul = (sy: number) => Math.min(1, sy / 80) * Math.max(0, Math.min(1, (H - sy) / 120));
 
-    const buildBlocked = () => {
-      blocked.fill(0);
-      for (const el of avoid) {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.bottom < 0 || r.top > H) continue;
-        const c0 = Math.max(0, Math.floor((r.left - PAD) / CELL));
-        const c1 = Math.min(cols - 1, Math.ceil((r.right + PAD) / CELL));
-        const r0 = Math.max(0, Math.floor((r.top - PAD) / CELL));
-        const r1 = Math.min(rows - 1, Math.ceil((r.bottom + PAD) / CELL));
-        for (let rr = r0; rr <= r1; rr++) for (let cc = c0; cc <= c1; cc++) blocked[rr * cols + cc] = 1;
+    const makeStreams = () => {
+      const contentHalf = Math.min(360, (W - 48) / 2); // half of the --maxw:720 content column
+      clearHalf = contentHalf + 40;
+      streams = [];
+      const add = (x: number) =>
+        streams.push({
+          x,
+          y: -Math.random() * rows * 1.8 - 2,
+          sp: 12 + Math.random() * 6, // ~40% slower than before, +-20% per stream
+          tl: 16 + Math.random() * 26,
+          col: Math.random() < 0.5 ? BLUEGREY : PURPLE,
+          mul: 1,
+        });
+      const edgeL = W / 2 - clearHalf;
+      const edgeR = W / 2 + clearHalf;
+      let x = Math.random() * 22;
+      while (x < edgeL) {
+        add(x);
+        x += 26 + Math.random() * 34; // irregular spacing
       }
+      x = edgeR + Math.random() * 22;
+      while (x < W) {
+        add(x);
+        x += 26 + Math.random() * 34;
+      }
+      for (const s of streams) s.mul = colMul(s.x);
     };
 
     const resize = () => {
@@ -79,90 +90,81 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = `${FONT}px ui-monospace, 'SF Mono', Menlo, monospace`;
       ctx.textBaseline = 'top';
-      cols = Math.ceil(W / CELL) + 1;
       rows = Math.ceil(H / CELL) + 1;
-      headY = new Float32Array(cols);
-      speed = new Float32Array(cols);
-      trail = new Float32Array(cols);
-      blocked = new Uint8Array(cols * rows);
-      for (let c = 0; c < cols; c++) reset(c, true);
-      collectAvoid();
-      dirty = true;
+      makeStreams();
     };
 
+    let t = 0;
+
+    const drawStream = (s: Stream) => {
+      if (s.mul <= 0) return;
+      const headCell = s.y;
+      const tl = s.tl;
+      const top = Math.max(0, Math.ceil(headCell - tl));
+      const bot = Math.min(rows - 1, Math.floor(headCell));
+      for (let cy = top; cy <= bot; cy++) {
+        const sy = cy * CELL;
+        const v = vMul(sy);
+        if (v <= 0) continue;
+        const dh = headCell - cy; // 0 at head
+        const bk = Math.floor(t * 10 + (s.x * 0.3 + cy) * 0.6);
+        const g = GLYPHS[Math.floor(frac(Math.sin(s.x * 0.7 + cy * 13.3 + bk * 97.13) * 43758.5453) * LEN)];
+        const tailA = (1 - dh / tl) * (MAXA / 1.3); // tail peaks at MAXA/1.3
+        const base = dh < 0.8 ? Math.min(MAXA, (MAXA / 1.3) * 1.3) : tailA; // head <= 1.3x tail, same colour
+        const a = Math.min(MAXA, base) * s.mul * v;
+        if (a < 0.012) continue;
+        ctx.fillStyle = `rgba(${s.col[0]},${s.col[1]},${s.col[2]},${a})`;
+        ctx.fillText(g, s.x, sy);
+      }
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of streams) drawStream(s);
+    };
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const FPS = 30;
     const STEP = 1000 / FPS;
-    let t = 0;
     let last = 0;
-
     const frame = (now: number) => {
       requestAnimationFrame(frame);
       if (document.hidden) {
         last = now;
-        return;
+        return; // pause when the tab is hidden
       }
       if (now - last < STEP) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       t += dt;
-
-      if (dirty) {
-        buildBlocked();
-        dirty = false;
-      }
-      ctx.clearRect(0, 0, W, H);
-
-      for (let c = 0; c < cols; c++) {
-        headY[c] += speed[c] * dt;
-        if (headY[c] - trail[c] > rows) {
-          reset(c, false);
-          continue;
-        }
-        const hx = c * CELL;
-        const headCell = headY[c];
-        const tl = trail[c];
-        const hue = 0.5 + 0.5 * Math.sin(c * 0.18 + t * 0.08);
-        const nR = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
-        const nG = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
-        const nB = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
-        const top = Math.max(0, Math.ceil(headCell - tl));
-        const bot = Math.min(rows - 1, Math.floor(headCell));
-        for (let cy = top; cy <= bot; cy++) {
-          if (blocked[cy * cols + c]) continue; // behind text / hero
-          const sy = cy * CELL;
-          const dh = headCell - cy;
-          const bk = Math.floor(t * 10 + (c * 2 + cy) * 0.6);
-          const g = GLYPHS[Math.floor(frac(Math.sin(c * 31.7 + cy * 13.3 + bk * 97.13) * 43758.5453) * LEN)];
-          let R: number, G: number, B: number, alpha: number;
-          if (dh < 0.8) {
-            R = nR + (255 - nR) * 0.6;
-            G = nG + (255 - nG) * 0.6;
-            B = nB + (255 - nB) * 0.6;
-            alpha = 0.72;
-          } else {
-            R = nR;
-            G = nG;
-            B = nB;
-            alpha = (1 - dh / tl) * 0.44;
-          }
-          if (alpha < 0.03) continue;
-          ctx.fillStyle = `rgba(${R | 0},${G | 0},${B | 0},${alpha})`;
-          ctx.fillText(g, hx, sy);
+      for (const s of streams) {
+        s.y += s.sp * dt;
+        if (s.y - s.tl > rows) {
+          s.y = -Math.random() * rows * 1.8 - 2;
+          s.sp = 12 + Math.random() * 6;
+          s.tl = 16 + Math.random() * 26;
         }
       }
+      draw();
     };
 
-    const markDirty = () => {
-      dirty = true;
+    // reduced motion: a single faint static frame (streams at rest, no animation)
+    const staticFrame = () => {
+      for (const s of streams) s.y = Math.random() * rows;
+      draw();
     };
-    window.addEventListener('scroll', markDirty, { passive: true });
+
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
-      rt = window.setTimeout(resize, 150);
+      rt = window.setTimeout(() => {
+        resize();
+        if (reduce.matches) staticFrame();
+      }, 150);
     });
 
     resize();
-    requestAnimationFrame(frame);
+    if (reduce.matches) staticFrame();
+    else requestAnimationFrame(frame);
   }
 </script>
