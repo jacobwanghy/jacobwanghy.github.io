@@ -1,9 +1,9 @@
 ---
 // Backdrop.astro — Matrix-style digital rain across the whole page: neon characters
-// stream top -> bottom in columns, each with a bright leading head and a fading
-// trail. Kept sparse (~40% of the glyph area) via random per-column delays and gaps,
-// tight spacing, non-interactive, medium brightness. The hero ascii is skipped (rain
-// never draws over it); a same-colour text-shadow keeps body text legible.
+// stream top -> bottom in columns, each with a bright head and a fading trail. Kept
+// sparse (~40% of the glyph area), tight, non-interactive. The rain passes *behind*
+// the content: it never draws over the hero ascii or any text (their boxes are
+// masked out), so it flows around words the way it does around the hero.
 ---
 
 <canvas id="bg-ascii" aria-hidden="true"></canvas>
@@ -25,10 +25,11 @@
   if (cv && ctx) {
     const GLYPHS = '#S|*/{}()+\\B0@;:<>~X%=&$!?'.split('');
     const LEN = GLYPHS.length;
-    const CELL = 14; // tight spacing
+    const CELL = 14;
     const FONT = 13;
     const BLUE: [number, number, number] = [60, 210, 255];
     const PINK: [number, number, number] = [255, 70, 210];
+    const PAD = 3; // px breathing room around text/hero
 
     let W = 0,
       H = 0,
@@ -37,14 +38,34 @@
     let headY = new Float32Array(0);
     let speed = new Float32Array(0);
     let trail = new Float32Array(0);
-    const hero = document.querySelector('.grid-art');
+    let blocked = new Uint8Array(0); // cells covered by text/hero -> rain skips them
+    let avoid: Element[] = [];
+    let dirty = true;
 
     const frac = (n: number) => n - Math.floor(n);
-    // sparse: long random delay above the screen so only ~40% of columns rain at once
     const reset = (c: number, first: boolean) => {
       headY[c] = -Math.random() * rows * (first ? 1.6 : 2.3) - 2;
-      speed[c] = 6 + Math.random() * 13; // cells / sec
-      trail[c] = 16 + Math.random() * 30; // trail length in cells
+      speed[c] = 12 + Math.random() * 26; // cells / sec (2x faster)
+      trail[c] = 16 + Math.random() * 30;
+    };
+
+    const collectAvoid = () => {
+      avoid = Array.from(document.querySelectorAll('main h1, main p, main li, nav a, footer a'));
+      const hero = document.querySelector('.grid-art');
+      if (hero) avoid.push(hero);
+    };
+
+    const buildBlocked = () => {
+      blocked.fill(0);
+      for (const el of avoid) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.bottom < 0 || r.top > H) continue;
+        const c0 = Math.max(0, Math.floor((r.left - PAD) / CELL));
+        const c1 = Math.min(cols - 1, Math.ceil((r.right + PAD) / CELL));
+        const r0 = Math.max(0, Math.floor((r.top - PAD) / CELL));
+        const r1 = Math.min(rows - 1, Math.ceil((r.bottom + PAD) / CELL));
+        for (let rr = r0; rr <= r1; rr++) for (let cc = c0; cc <= c1; cc++) blocked[rr * cols + cc] = 1;
+      }
     };
 
     const resize = () => {
@@ -63,7 +84,10 @@
       headY = new Float32Array(cols);
       speed = new Float32Array(cols);
       trail = new Float32Array(cols);
+      blocked = new Uint8Array(cols * rows);
       for (let c = 0; c < cols; c++) reset(c, true);
+      collectAvoid();
+      dirty = true;
     };
 
     const FPS = 30;
@@ -82,8 +106,11 @@
       last = now;
       t += dt;
 
+      if (dirty) {
+        buildBlocked();
+        dirty = false;
+      }
       ctx.clearRect(0, 0, W, H);
-      const hr = hero ? hero.getBoundingClientRect() : null;
 
       for (let c = 0; c < cols; c++) {
         headY[c] += speed[c] * dt;
@@ -94,23 +121,21 @@
         const hx = c * CELL;
         const headCell = headY[c];
         const tl = trail[c];
-        const hue = 0.5 + 0.5 * Math.sin(c * 0.18 + t * 0.08); // blue<->pink streaks
+        const hue = 0.5 + 0.5 * Math.sin(c * 0.18 + t * 0.08);
         const nR = BLUE[0] + (PINK[0] - BLUE[0]) * hue;
         const nG = BLUE[1] + (PINK[1] - BLUE[1]) * hue;
         const nB = BLUE[2] + (PINK[2] - BLUE[2]) * hue;
         const top = Math.max(0, Math.ceil(headCell - tl));
         const bot = Math.min(rows - 1, Math.floor(headCell));
         for (let cy = top; cy <= bot; cy++) {
+          if (blocked[cy * cols + c]) continue; // behind text / hero
           const sy = cy * CELL;
-          if (hr && hx > hr.left - 10 && hx < hr.right + 10 && sy > hr.top - 6 && sy < hr.bottom + 6) {
-            continue; // never draw over the hero ascii
-          }
-          const dh = headCell - cy; // 0 at the head, grows up the trail
+          const dh = headCell - cy;
           const bk = Math.floor(t * 10 + (c * 2 + cy) * 0.6);
           const g = GLYPHS[Math.floor(frac(Math.sin(c * 31.7 + cy * 13.3 + bk * 97.13) * 43758.5453) * LEN)];
           let R: number, G: number, B: number, alpha: number;
           if (dh < 0.8) {
-            R = nR + (255 - nR) * 0.6; // bright head toward white
+            R = nR + (255 - nR) * 0.6;
             G = nG + (255 - nG) * 0.6;
             B = nB + (255 - nB) * 0.6;
             alpha = 0.72;
@@ -127,6 +152,10 @@
       }
     };
 
+    const markDirty = () => {
+      dirty = true;
+    };
+    window.addEventListener('scroll', markDirty, { passive: true });
     let rt = 0;
     window.addEventListener('resize', () => {
       clearTimeout(rt);
