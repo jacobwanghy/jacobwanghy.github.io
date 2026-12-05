@@ -28,7 +28,7 @@
     const LEN = GLYPHS.length;
     const CELL = 14;
     const FONT = 13;
-    const MAXA = 0.47; // hard opacity cap
+    const MAXA = 0.59; // hard opacity cap (+25% visibility)
     const BLUEGREY: [number, number, number] = [120, 140, 170];
     const PURPLE: [number, number, number] = [140, 120, 180];
 
@@ -69,12 +69,12 @@
       let x = Math.random() * 22;
       while (x < edgeL) {
         add(x);
-        x += 26 + Math.random() * 34; // irregular spacing
+        x += 21 + Math.random() * 27; // irregular spacing (~25% more streams)
       }
       x = edgeR + Math.random() * 22;
       while (x < W) {
         add(x);
-        x += 26 + Math.random() * 34;
+        x += 21 + Math.random() * 27;
       }
       for (const s of streams) s.mul = colMul(s.x);
     };
