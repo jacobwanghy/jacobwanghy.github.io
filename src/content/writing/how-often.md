@@ -1,25 +1,29 @@
 ---
 title: how often
 date: 2026-12-06
-description: "on curtailment, small interruptions, and measuring cost in hours instead of totals."
+description: "on counting the right thing."
 draft: false
 image: /og-how-often.png
 ---
 
-power grids are built for their worst hour. the transformer down the road is sized for one afternoon in august, when everyone runs their air conditioning at once. the rest of the year, it carries far less than it could.
+i spend most nights now counting how often.
 
-that unused room is now being rented out. new data centers can connect early, on one condition: when the grid gets tight, they agree to be turned down. the usual way to write that deal is as a share of energy. *we'll curtail you by at most one percent a year.*
+how often a piece of the texas grid runs out of room. how often a data center would be asked to switch off. luke and i built everything around that one question, because the industry kept answering a different one. it asks how much. one percent of your energy a year, it says, as if that settles it. when we actually counted, one percent usually meant being cut in about a third of all hours. thousands of small interruptions, each too shallow to notice, none of them written in the contract.
 
-one percent sounds like nothing. when luke and i modelled it across hundreds of real connection points, it usually meant being curtailed in around a third of all the hours in a year. thousands of small cuts, each too shallow to notice, together adding up to almost nothing in total and a great deal in frequency.
+i was proud of that finding for about a day. then it started looking back at me.
 
-what struck me was how both numbers were true. you lose one percent. you are also interrupted more than one hour in three. a contract that only states the first will never mention the second.
+because i have been running my own life on how much. how much i built this week. how much sleep i can skip. how much i still talk to the people i love, which i would have told you is enough. and it is enough, in total. a reply here. a meme sent at 2am. a "we should catch up" that we both know is a complete sentence on its own.
 
-i think this is how most days are lost. not in one bad week, but in a steady stream of small curtailments. a message answered mid-thought. a meeting that could have been a line. ten minutes here, five there. add it up and it's nothing worth complaining about. count how often it happened, and it's most of the day.
+but count how often, and the number is embarrassing. how often i have called someone just to hear how they are. how often i have sat at dinner without a laptop open beside the plate. how often a friend said something real and i answered with half my attention, because the other half was somewhere in west texas.
 
-the same is true in reverse. the things that matter rarely need much time in total. they need time that isn't broken up. an hour of real focus is worth more than three hours chopped into twenty pieces, even though the totals say otherwise.
+i can tell you the worst year on record for a substation outside abilene. i could not tell you the last time i asked my mum a question about her.
 
-so: **measure cost in how often, not how much.**
+there is a version of ambition that is exactly this: being curtailed in a third of your hours, by your own hand, and calling it one percent. nothing ever feels like a sacrifice, because nothing is ever big enough to be one. you don't lose people in a fight. you lose them in the gaps between messages, a little more often than you meant to.
 
-when you agree to something, a recurring meeting, a notification, a small favour that becomes a habit, don't ask how much time it takes. ask how many times it will interrupt you. the total is what you'll notice. the count is what you'll live.
+i don't have a fix. i am not going to stop. there is a date circled nine days from now and i want it more than i want to be balanced, and pretending otherwise would be its own kind of lie.
 
-most of what wears us down is small enough to agree to. it just happens often.
+but i have started keeping a second count. not how much time i gave someone. how often i showed up.
+
+it is lower than i'd like.
+
+i'm writing it down anyway, so i can't round it up.
