@@ -1,27 +1,29 @@
 ---
 title: forever
 date: 2026-11-30
-description: "on forever chemicals, and why you should treat every first as a forever."
+description: "on forever chemicals, and the ones i'm making in myself."
 draft: false
 image: /og-forever.png
 ---
 
-the strangest phrase i learned at eleven was "forever chemicals."
+i was eleven the first time i heard the phrase "forever chemicals," and i remember being more offended than scared. forever felt like a word you weren't allowed to use about something people had made by accident.
 
-pfas are a family of molecules built around the carbon-fluorine bond, one of the strongest in chemistry. that bond is why they make pans non-stick and firefighting foam work. it's also why, once they reach water, they barely break down at all. they're in rain. they're in most people's blood. they were first made in the 1940s to solve small, everyday problems: pans that didn't stick, fabrics that repelled water. most of the people who made those choices are no longer alive. the molecules they made will still be here centuries from now.
+pfas were invented to make pans that didn't stick and jackets that kept out the rain. small conveniences. most of the people who made those choices are gone now. the molecules aren't. they're in rain. they're in almost everyone's blood, which means they're probably in mine. a few years later i was building drones to go and look for them, because it felt wrong that something could last that long and nobody was even counting.
 
-what stayed with me wasn't the danger. it was the asymmetry. something designed for a moment ends up lasting longer than almost anything its makers built on purpose.
+what i didn't understand at eleven was that i'd end up making my own.
 
-we tend to think durability is the reward for intention. you build carefully, and it lasts. but most of what lasts was never meant to: a habit picked up at twelve, an offhand sentence from a teacher, a shortcut taken to hit a quarter. most of what i was taught in school was gone within a term. one conversation with a researcher at thirteen still hasn't left.
+not in a lab. in me.
 
-here is the practical version.
+the first time i stayed up past 3am to finish something and felt proud instead of tired. the first time i said "almost done" about something that wasn't. the first time someone i love said "you're always busy" and i laughed, like it was a compliment. none of these felt like decisions. they felt like one night, one sentence, one laugh. but every one of them came back. the second time was easier. by the tenth, it was just who i was.
 
-the moment something becomes permanent is almost always the first time. the first time you let a deadline slide. the first price you quote. the first time a customer messages at midnight and you answer, or don't. the first number you round up to make a slide look better. nobody decides on a habit, a culture or a reputation. they decide once, and then they repeat.
+i think about it most with people. there's a first time you don't reply. a first time you cancel and they say "no worries" and you believe them, because believing them is convenient. people don't drift apart in a fight. they set, slowly, like something left out overnight.
 
-so: **treat firsts as forevers.**
+i'm eighteen, which means most of my forevers are being decided right now, in rooms i'm barely paying attention to. that scares me more than any chemical ever did.
 
-when you're about to do something for the first time, ask one question: would i be fine doing this a thousand more times? because that, quietly, is the decision you're actually making. the second time is easier. by the tenth, it's just who you are.
+so before i do something for the first time, i've started asking a different question. not "is this okay?" but "am i okay with this being who i am?" because the first time is never really the first time. it's the start of a habit wearing a disguise.
 
-most of what will outlast us is being decided right now, in small firsts we barely notice.
+i'd like to be someone whose forevers were chosen on purpose.
 
-it's a better rule to learn at eighteen than at fifty. there's more forever ahead of you.
+i'm not, yet. but i'm watching my firsts now.
+
+that, at least, is new.

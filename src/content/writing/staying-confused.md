@@ -1,23 +1,27 @@
 ---
 title: staying confused
 date: 2026-11-24
-description: "on andrew wiles, olympiad problems, and the skill nobody practises."
+description: "on olympiad problems, andrew wiles, and learning to say i don't know."
 draft: false
 image: /og-staying-confused.png
 ---
 
-in 1986, andrew wiles quietly stopped telling people what he was working on.
+there's a specific kind of silence you only hear when you're stuck on a maths problem at 1am.
 
-for the next seven years he worked mostly alone, in his attic study, on fermat's last theorem, a problem that had beaten the best mathematicians for over three centuries. in 1993 he announced a proof. months later, a gap was found in it. he spent another year stuck, came close to giving up, and then in september 1994 found the idea that closed it.
+i spent a lot of my teenage years inside it. olympiad problems are built to be unfair. you read one in a minute and then you sit there for an hour, then two, and nothing works. the urge to look at the solution is almost physical, like hunger. you tell yourself you'll just peek at the first line. you never just peek at the first line.
 
-what i find remarkable isn't the genius, but rather the confusion. seven years is roughly two and a half thousand days of not knowing whether you're wrong.
+andrew wiles spent seven years alone in his attic on fermat's last theorem. he announced a proof, someone found a hole in it, and he spent another year stuck, close to giving up, before he found the idea that closed it. i used to read that as a story about genius. now i think it's a story about tolerance. he could stand not knowing for longer than almost anyone alive.
 
-anyone who has trained for olympiads knows a small version of this. you sit with a problem for an hour and nothing works. the temptation is to look at the solution, switch problems, or tell yourself you're "building intuition" by reading. almost everything useful i learned came from the minutes right after that temptation, when i didn't give in to it.
+i'm not sure i can. that's the honest part.
 
-most people think the skill is being clever. i think the skill is staying confused for longer than is comfortable. cleverness arrives late, and only for people who are still in the room.
+i like being the one who knows. for most of school, being smart was the thing people knew me for, and confusion felt like a threat to it. so i got very good at hiding it. nodding along. "yeah, that makes sense." looking up the answer and then acting like i'd nearly had it.
 
-this reaches far beyond maths. a company that hasn't found its customers yet. a research question with no clean answer. a friendship going through something hard. the instinct in each is to end the discomfort quickly: pivot, quit, decide, anything to stop not knowing.
+building something new has taken that away from me. nobody has the answer to what i'm working on. not my brother, not the people i cold email, not the internet. some weeks i genuinely don't know whether the whole idea is wrong. there is no solutions page at the back.
 
-so here's the practice: **when you hit the wall, stay ten more minutes.** don't search or switch. just sit with it. most of the time nothing happens. but the times something does are the only times you really learn.
+and slowly, i've noticed i'm less scared of the silence. not comfortable. just less scared. i stay ten more minutes. most of the time nothing happens. but when something does, it always comes after the point where i wanted to quit, never before it.
 
-confusion is the room progress happens in. the only question is how long you can stay.
+i think for a long time i confused being clever with being certain. they aren't the same thing. the people i admire most can say "i don't know" out loud without flinching, and then stay in the room anyway.
+
+i'm practising that. i don't know yet if it's working.
+
+which, i suppose, is the point.
