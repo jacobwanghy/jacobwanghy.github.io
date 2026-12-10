@@ -32,5 +32,7 @@ We're early, and we publish what we've validated and what we haven't. If you bui
 
 Thank you for being early.
 
+<img src="/signature.svg" alt="Jacob Wang signature" width="240" loading="lazy" style="display:block;margin:24px 0;" />
+
 Jacob Wang\
 Co-founder and CEO, Ballast
