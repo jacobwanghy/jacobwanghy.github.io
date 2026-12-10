@@ -28,7 +28,7 @@ const fmt = (d: Date) =>
   ogImage={post.data.image}
 >
   <main>
-    <article class="prose">
+    <article class={`prose${post.data.sentenceCase ? ' sentence' : ''}`}>
       <p class="label">
         <a href="/writing">← writing</a>
       </p>
@@ -42,6 +42,10 @@ const fmt = (d: Date) =>
 </Base>
 
 <style>
+  /* opt a post out of the site-wide lowercase, so it reads in normal sentence case */
+  .sentence {
+    text-transform: none;
+  }
   .prose h1 {
     font-size: 1.7rem;
     line-height: 1.2;
