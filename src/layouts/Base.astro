@@ -2,6 +2,8 @@
 // Base.astro — shared document shell: fonts, meta, OG/Twitter tags, nav, footer.
 import '../styles/global.css';
 import Backdrop from '../components/Backdrop.astro';
+import { calendlyUrl } from '../booking';
+import CallButton from '../components/CallButton.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -70,11 +72,14 @@ const navLinks = [
     {
       nav && (
         <nav class="topnav">
-          {navLinks.map((l) => (
-            <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
-              {l.label}
-            </a>
-          ))}
+          <div class="nav-links">
+            {navLinks.map((l) => (
+              <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
+                {l.label}
+              </a>
+            ))}
+          </div>
+          {calendlyUrl && <CallButton />}
         </nav>
       )
     }
@@ -89,19 +94,33 @@ const navLinks = [
         margin: 0 auto;
         padding: 1.4rem 24px 0;
         display: flex;
-        gap: 1.4rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
         font-family: var(--mono);
         font-size: 0.72rem;
         letter-spacing: 0.04em;
       }
-      .topnav a {
+      .nav-links {
+        display: flex;
+        gap: 1.4rem;
+      }
+      @media (max-width: 540px) {
+        .nav-links {
+          display: grid;
+          grid-template-columns: repeat(3, auto);
+          gap: 0.4rem clamp(0.5rem, 8vw - 1rem, 1.4rem);
+        }
+      }
+      .nav-links a {
         border-bottom: none;
         color: var(--muted);
       }
-      .topnav a:hover {
+      .nav-links a:hover {
         color: var(--accent);
       }
-      .topnav a[aria-current='page'] {
+      .nav-links a[aria-current='page'] {
         color: var(--ink);
       }
     </style>
