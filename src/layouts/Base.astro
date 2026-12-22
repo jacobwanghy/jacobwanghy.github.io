@@ -2,7 +2,6 @@
 // Base.astro — shared document shell: fonts, meta, OG/Twitter tags, nav, footer.
 import '../styles/global.css';
 import Backdrop from '../components/Backdrop.astro';
-import { calendlyUrl } from '../booking';
 import CallButton from '../components/CallButton.astro';
 import Footer from '../components/Footer.astro';
 
@@ -79,7 +78,7 @@ const navLinks = [
               </a>
             ))}
           </div>
-          {calendlyUrl && <CallButton />}
+          <CallButton />
         </nav>
       )
     }

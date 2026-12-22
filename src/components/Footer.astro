@@ -1,6 +1,5 @@
 ---
 // Footer.astro — contact row separated by middle dots, on every page.
-import { calendlyUrl } from '../booking';
 import CallButton from './CallButton.astro';
 
 const links = [
@@ -24,14 +23,10 @@ const links = [
       ))
     }
   </div>
-  {
-    calendlyUrl && (
-      <div class="booking">
-        <a href="/call">view calendar</a>
-        <CallButton />
-      </div>
-    )
-  }
+  <div class="booking">
+    <a href="/call">view calendar</a>
+    <CallButton />
+  </div>
 </footer>
 
 <style>
