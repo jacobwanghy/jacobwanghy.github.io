@@ -1,7 +1,5 @@
 ---
 // Footer.astro — contact row separated by middle dots, on every page.
-import CallButton from './CallButton.astro';
-
 const links = [
   { label: 'email', href: 'mailto:jwjw88073@gmail.com' },
   { label: 'github', href: 'https://github.com/jacobwanghy' },
@@ -11,31 +9,20 @@ const links = [
 ---
 
 <footer class="site-footer">
-  <div class="contacts">
-    {
-      links.map((l, i) => (
-        <>
-          {i > 0 && <span class="dot" aria-hidden="true">·</span>}
-          <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
-            {l.label}
-          </a>
-        </>
-      ))
-    }
-  </div>
-  <div class="booking">
-    <a href="/call">view calendar</a>
-    <CallButton />
-  </div>
+  {
+    links.map((l, i) => (
+      <>
+        {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+        <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+          {l.label}
+        </a>
+      </>
+    ))
+  }
 </footer>
 
 <style>
   .site-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
     max-width: var(--maxw);
     margin: 1.2rem auto 0;
     padding: 1.3rem 24px 1.8rem;
@@ -45,23 +32,11 @@ const links = [
     color: var(--muted);
     border-top: 1px solid var(--rule);
   }
-  .booking {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  @media (max-width: 550px) {
-    .booking {
-      width: 100%;
-      justify-content: space-between;
-    }
-  }
-  .contacts a {
+  .site-footer a {
     border-bottom: none;
     color: var(--muted);
   }
-  .contacts a:hover,
-  .booking a[href="/call"]:hover {
+  .site-footer a:hover {
     color: var(--accent);
   }
   .dot {
