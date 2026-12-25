@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import EntryList from './EntryList.astro';
+
+const format = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+const essays = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map(({ id, data }) => ({
+    name: data.title,
+    description: format.format(data.date).toLowerCase(),
+    date: data.date.toISOString().slice(0, 10),
+    href: `/writing/${id}`,
+  }));
+---
+
+<EntryList entries={essays} />

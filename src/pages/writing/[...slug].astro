@@ -22,18 +22,18 @@ const fmt = (d: Date) =>
 ---
 
 <Base
-  title={`${post.data.title}`}
+  title={post.data.title}
   description={post.data.description ?? post.data.title}
   path={`/writing/${post.id}`}
   ogImage={post.data.image}
 >
   <main>
-    <article class={`prose${post.data.sentenceCase ? ' sentence' : ''}`}>
+    <article class="prose">
       <p class="label">
         <a href="/#writing">← writing</a>
       </p>
       <h1>{post.data.title}</h1>
-      <p class="byline mono">
+      <p class="label byline">
         {fmt(post.data.date)}{post.data.draft && <span class="draft-tag">draft</span>}
       </p>
       <Content />
@@ -42,75 +42,25 @@ const fmt = (d: Date) =>
 </Base>
 
 <style>
-  /* opt a post out of the site-wide lowercase, so it reads in normal sentence case */
-  .sentence {
-    text-transform: none;
-  }
-  .prose h1 {
-    font-size: 1.7rem;
-    line-height: 1.2;
-    margin: 0.6rem 0 0.4rem;
-  }
-  .byline {
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-bottom: 2rem;
-  }
-  .draft-tag {
-    margin-left: 0.5rem;
-    color: var(--accent);
-  }
-  .prose :global(p) {
-    margin: 0 0 1.2rem;
-  }
-  .prose :global(h2) {
-    font-size: 1.15rem;
-    margin: 2rem 0 0.6rem;
-  }
+  h1 { margin-top: 32px; }
+  .byline { margin-bottom: 32px; }
+  .draft-tag { display: block; }
+  .prose :global(p:not(.label)) { margin-bottom: 1.5em; }
+  .prose :global(h2) { margin: 32px 0 12px; }
   .prose :global(blockquote) {
     border-left: 2px solid var(--rule);
-    padding-left: 1rem;
+    padding-left: 16px;
     color: var(--muted);
-    font-style: italic;
-    margin: 0 0 1.2rem;
   }
-  .prose :global(pre) {
-    background: var(--bg-soft);
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    padding: 1rem;
-    overflow-x: auto;
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    line-height: 1.5;
-    margin: 0 0 1.2rem;
+  .prose :global(p:not(.label) a) { text-decoration: underline; }
+  .prose :global(img) { max-width: 100%; height: auto; }
+  .prose :global(code), .prose :global(pre) {
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
-  .prose :global(code) {
-    font-family: var(--mono);
-    font-size: 0.86em;
-  }
-  .prose :global(:not(pre) > code) {
-    background: var(--bg-soft);
-    padding: 0.1em 0.35em;
-    border-radius: 4px;
-  }
-  .prose :global(img) {
-    max-width: 100%;
-    height: auto;
-    border-radius: 6px;
-  }
-  .prose :global(figcaption) {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-style: italic;
+  .prose :global(figcaption), .prose :global(.footnotes) {
     color: var(--muted);
-    margin-top: 0.4rem;
-  }
-  .prose :global(.footnotes) {
-    margin-top: 2.4rem;
-    padding-top: 1.2rem;
-    border-top: 1px solid var(--rule);
-    font-size: 0.86rem;
-    color: var(--muted);
+    font-size: var(--secondary-size);
   }
 </style>

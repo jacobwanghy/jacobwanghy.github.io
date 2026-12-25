@@ -1,49 +1,82 @@
 ---
-import grid from '../ascii/grid.txt?raw';
-import { structureFrame, staticPower, staticLoss } from '../scripts/heroes/datacenter';
+// EIA-930 via PUDL, out_eia930__hourly_subregion_demand.parquet.
+// Sum reported demand for all eight ERCO subregions by hour, then take
+// the largest hourly value from 13:00 through 19:00 America/Chicago.
+// Each line is Monday to Sunday, 1 Jan to 29 Dec 2024. Demand is a
+// visual proxy for grid stress, not a record of customer interruptions.
+const dailyPeaks = [
+  49016, 54173, 51124, 50471, 48978, 47925, 48632,
+  51245, 53505, 48495, 48123, 53282, 51776, 69667,
+  75991, 70305, 62121, 48524, 60791, 60661, 62425,
+  56399, 50683, 50164, 48094, 47934, 48064, 45840,
+  46130, 45619, 45526, 45260, 45476, 43293, 45216,
+  46138, 45238, 46324, 46285, 46462, 45340, 47916,
+  48335, 45267, 45471, 45256, 45252, 52368, 45873,
+  45315, 46766, 48010, 49114, 45427, 45299, 48120,
+  53980, 52620, 49540, 51090, 44660, 45409, 48515,
+  52997, 55320, 52400, 49288, 51306, 42945, 41515,
+  44793, 47107, 53333, 52723, 50096, 46339, 45203,
+  44739, 44339, 44618, 46210, 48181, 45154, 45086,
+  48262, 45041, 44655, 46648, 47745, 47491, 47917,
+  54783, 49750, 47425, 52675, 55246, 48976, 52055,
+  53164, 52380, 47444, 49531, 51357, 51654, 55765,
+  55709, 57073, 59001, 62619, 52867, 49074, 43746,
+  47193, 49888, 58348, 55454, 55431, 56445, 54183,
+  63151, 64271, 58768, 56675, 57660, 55720, 53686,
+  62875, 68960, 68907, 66921, 60498, 52954, 52045,
+  57222, 64481, 68516, 54908, 55643, 67104, 69554,
+  72261, 70937, 67988, 70895, 72694, 73751, 73757,
+  77126, 60863, 68856, 66053, 64185, 64208, 69024,
+  71550, 75536, 69174, 75419, 76240, 75771, 74956,
+  70757, 68588, 72136, 76013, 75866, 74772, 75399,
+  76099, 73435, 62849, 71606, 75229, 74837, 76258,
+  78074, 79051, 78948, 80069, 80020, 79665, 79645,
+  81190, 81106, 80718, 80687, 74014, 71283, 70617,
+  54733, 66113, 69373, 69889, 66764, 67640, 72755,
+  79711, 79848, 74423, 72008, 74113, 73116, 67193,
+  68573, 64894, 69367, 66621, 64404, 65674, 69795,
+  79786, 79439, 79684, 80134, 80574, 79815, 76954,
+  79917, 80771, 83478, 83775, 79662, 79021, 80908,
+  83127, 83078, 83025, 83250, 83597, 82864, 83261,
+  85259, 85559, 85026, 84985, 84564, 80030, 79695,
+  74606, 75218, 76900, 72999, 72930, 72319, 67789,
+  66558, 61984, 63516, 66542, 65752, 63631, 61434,
+  64984, 66814, 65755, 67887, 73696, 73236, 72847,
+  73386, 73455, 75978, 77908, 77820, 76487, 74466,
+  68584, 73534, 68813, 65756, 66331, 66861, 68055,
+  72380, 71687, 71220, 72660, 70346, 67197, 69645,
+  71452, 67217, 66313, 68449, 68330, 68336, 70436,
+  68757, 70875, 49969, 49880, 52591, 54664, 57174,
+  61105, 64228, 67970, 67367, 67650, 64107, 64418,
+  66200, 65232, 66538, 59363, 54617, 54998, 58229,
+  60960, 51221, 53602, 58345, 57836, 52053, 54989,
+  57607, 55112, 55811, 49858, 49071, 49914, 53578,
+  53833, 51897, 47168, 47937, 47873, 48334, 51415,
+  54559, 49349, 51908, 48199, 48189, 47189, 48718,
+  50248, 50580, 51187, 51617, 53781, 53592, 50528,
+  50715, 55207, 52495, 51682, 50898, 48722, 51885,
+  53915, 52935, 50902, 50234, 48967, 48843, 48621,
+  49132, 49640, 45709, 50136, 49224, 50509, 47545,
+];
 
-// Join the first two pylons to the existing rack illustration at build time.
-// All three layers use the same character grid so the LEDs sit on the rack faces.
-const pylons = grid.trimEnd().split('\n').slice(1);
-const lineStart = 53;
-// Keep one space in empty rows. Browsers strip an initial newline in a pre.
-const racks = (frame: string) => frame.split('\n').map(row => row.slice(lineStart).trimEnd() || ' ');
-const structure = racks(structureFrame()).map((row, i) => {
-  const tower = pylons[i - 6]?.slice(7, 7 + lineStart) ?? '';
-  return tower.padEnd(lineStart) + row;
-}).join('\n');
-const power = racks(staticPower()).join('\n');
-const heat = racks(staticLoss()).join('\n');
+const shades = ['#1a1a1a', '#3a3a3a', '#8a8a8a', '#ededed'];
+const paths = shades.map(() => '');
+dailyPeaks.forEach((mw, day) => {
+  const level = mw >= 80000 ? 3 : mw >= 70000 ? 2 : mw >= 51500 ? 1 : 0;
+  const x = Math.floor(day / 7) * 12;
+  const y = (day % 7) * 12;
+  paths[level] += `M${x} ${y}h9v9h-9Z`;
+});
 ---
 
-<figure aria-hidden="true" style={{ '--line-start': lineStart + 'ch' }}>
-  <pre>{structure}</pre>
-  <pre class="power">{power}</pre>
-  <pre class="heat">{heat}</pre>
-</figure>
+<svg viewBox="0 -13 621 107" shape-rendering="crispEdges" aria-hidden="true">
+  {paths.map((d, index) => <path fill={shades[index]} d={d} />)}
+</svg>
 
 <style>
-  figure {
-    container-type: inline-size;
-    position: relative;
-    margin: clamp(1.5rem, 3.4vw, 2.75rem) auto;
-    color: var(--muted);
-    overflow: hidden;
-  }
-  pre {
-    font: 1.41cqi/1 var(--mono);
-    letter-spacing: 0;
-    font-variant-ligatures: none;
-    text-transform: none;
-  }
-  .power, .heat {
-    position: absolute;
-    top: 0;
-    left: var(--line-start);
-  }
-  .power { color: var(--accent-2); }
-  .heat { color: #a66914; }
-  @media (prefers-color-scheme: dark) {
-    .heat { color: #e0a24a; }
+  svg {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
   }
 </style>
