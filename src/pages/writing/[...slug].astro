@@ -18,11 +18,11 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const fmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  d.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
 <Base
-  title={`${post.data.title} · Jacob Wang`}
+  title={`${post.data.title}`}
   description={post.data.description ?? post.data.title}
   path={`/writing/${post.id}`}
   ogImage={post.data.image}
@@ -30,7 +30,7 @@ const fmt = (d: Date) =>
   <main>
     <article class={`prose${post.data.sentenceCase ? ' sentence' : ''}`}>
       <p class="label">
-        <a href="/writing">← writing</a>
+        <a href="/#writing">← writing</a>
       </p>
       <h1>{post.data.title}</h1>
       <p class="byline mono">

@@ -1,45 +1,207 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import ContactIcons from '../components/ContactIcons.astro';
 import GridArt from '../components/GridArt.astro';
 
-const title = 'Jacob Wang';
-const description =
-  'jacob wang. building something new, where compute meets the grid. previously solvere, dronaqua, and research at NUS, MIT and Dymon Asia.';
+const bio = "hey, i'm jacob. i'm taiwanese, grew up in singapore, and i'm moving to the bay. i'm interested in ai power, inference, finance, and philosophy. i love the cello, pick-up basketball, hiking, and spending time with friends and family.";
+
+const sections = [
+  {
+    label: 'building',
+    entries: [
+      {
+        name: 'ballast',
+        years: '2026 to now',
+        href: 'https://ballastgrid.com',
+        context: "ai data centers are running out of power, not land. ballast rates sites on how long they'll wait for a grid connection, how often they'll be curtailed, and what that costs, so developers and lenders know before they commit.",
+      },
+      {
+        name: 'solvere',
+        years: '2026',
+        href: 'https://solvere.sg',
+        context: "compliance training for singapore's regulated finance firms, made as short films written straight from the mas notices. reached $320k+ in contracted revenue across 15+ institutions, then spun off.",
+      },
+      {
+        name: 'dronaqua',
+        years: '2024 to 2026',
+        context: 'solar drones that detect and treat pfas, the "forever chemicals", in water. granted a utility patent and supplied the singapore government. $30k+ in grants and $1m+ in academic scholarships along the way.',
+      },
+    ],
+  },
+  {
+    label: 'research',
+    entries: [
+      {
+        name: 'nus',
+        years: '2023 to 2026',
+        context: 'started at 13. built 160 years of us city-level macroeconomic data, helped secure a $100k research grant, and presented the work at nber.',
+      },
+      {
+        name: 'mit sloan',
+        years: '2024',
+        context: 'backtested a long-short equity strategy built on text data, reaching a 1.45 sharpe ratio.',
+      },
+      {
+        name: 'dymon asia',
+        years: '2024',
+        context: 'quant research intern building systematic macro signals for an $8b+ fund.',
+      },
+    ],
+  },
+  {
+    label: 'past work',
+    entries: [
+      {
+        name: 'flexible-load-hc',
+        years: '2026',
+        href: 'https://github.com/jacobwanghy/flexible-load-hc',
+        context: 'how much more load the grid can take if big users agree to be curtailed now and then. paper under review at ieee pes general meeting 2027.',
+      },
+      {
+        name: 'multi-media cherenkov detector',
+        years: '2025',
+        context: 'proof of principle for a particle detector that reads cherenkov light across several media, built with cern. twice a beamline for schools finalist.',
+      },
+      {
+        name: 'neutron spallation analysis',
+        years: '2024',
+        href: 'https://inspirehep.net/literature/2788078',
+        context: 'how target shape changes neutron yield in spherical spallation targets, with the european spallation source.',
+      },
+    ],
+  },
+];
+
+const recognition = [
+  'usa math olympiad qualifier',
+  'nasa conrad challenge global finalist',
+  'davis scholar (@ penn)',
+];
+
+const essays = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
 ---
 
-<Base title={title} description={description} path="/">
+<Base title="jacob wang" description={bio}>
   <main>
+    <header>
+      <h1>jacob wang</h1>
+      <ContactIcons />
+    </header>
     <GridArt />
+    <p class="bio">{bio}</p>
 
-    <p class="lead">
-      hey, i'm jacob! penn m&amp;t (wharton + cs) from 2028 onwards (on 2-year gap).<br />
-      i'm building <a href="https://www.ballastgrid.com" target="_blank" rel="noopener">ballast</a>, the
-      new <a href="https://www.ballastgrid.com/thesis" target="_blank" rel="noopener">standard</a> for
-      power diligence on data center sites.
-    </p>
+    {sections.map(({ label, entries }) => (
+      <section>
+        <h2>{label}</h2>
+        <ul>
+          {entries.map(({ name, years, href, context }) => (
+            <li>
+              <div class="row">
+                <h3>
+                  {href ? <a href={href}>{name}<span aria-hidden="true">↗</span></a> : name}
+                </h3>
+                <span class="years">{years}</span>
+              </div>
+              <p>{context}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
 
-    <p class="label">prev</p>
-    <ul class="prev">
-      <li>
-        founded <a href="https://solvere.sg" target="_blank" rel="noopener">solvere</a>, gamified
-        compliance training for regulated finance.
-      </li>
-      <li>founded dronaqua, building solar drones that detect and treat pfas in water.</li>
-      <li>conducted research at nus, mit, &amp; dymon asia.</li>
-      <li>published papers on grid flexibility, spallation, and cherenkov radiation.</li>
-      <li>usa math olympiad qualifier, 1st in asia on the amc 12.</li>
-    </ul>
+    <section>
+      <h2>recognition</h2>
+      <ul class="compact">
+        {recognition.map((item) => <li>{item}</li>)}
+      </ul>
+    </section>
 
-    <p class="credo">
-      start where you are. use what you have. do what you can.
-    </p>
+    <section id="writing">
+      <h2>writing</h2>
+      <ul class="compact">
+        {essays.map(({ id, data }) => (
+          <li>
+            <a class="row" href={`/writing/${id}`}>
+              <span>{data.title}</span>
+              <time datetime={data.date.toISOString().slice(0, 10)}>
+                {dateFormat.format(data.date).toLowerCase()}
+              </time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
 </Base>
 
 <style>
-  /* match luke's closing quote: newsreader italic */
-  .credo {
-    font-style: italic;
-    margin-top: 2.6rem; /* a touch more separation from the prev list */
+  main {
+    max-width: 660px;
+    width: calc(100% - 3rem);
+    padding: clamp(3rem, 7vw, 6rem) 0 6rem;
+  }
+  header, .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  header { align-items: center; }
+  h1 {
+    font-size: clamp(1.75rem, 5vw, 2.125rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  p {
+    margin: 0;
+    color: color-mix(in srgb, var(--ink-soft) 65%, var(--muted));
+    text-wrap: pretty;
+  }
+  .bio {
+    color: var(--ink);
+    font-size: clamp(1.15rem, 2.4vw, 1.3rem);
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+  section { margin-top: clamp(2.75rem, 6vw, 3.75rem); }
+  h2, .years, time {
+    font: 0.75rem/1.5 var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  h2 {
+    letter-spacing: 0.055em;
+    margin-bottom: 1.35rem;
+  }
+  li + li { border-top: 1px solid var(--rule); }
+  li:not(:first-child) { padding-top: 1.25rem; }
+  li:not(:last-child) { padding-bottom: 1.25rem; }
+  h3, .compact li {
+    font-size: clamp(1.125rem, 2vw, 1.25rem);
+    line-height: 1.35;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+  }
+  .row + p { margin-top: 0.38rem; }
+  a { border: none; }
+  a:hover { color: var(--accent-2); }
+  h3 a { display: inline-block; }
+  h3 a span {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font: 0.83rem/1 system-ui, sans-serif;
+    vertical-align: 0.12em;
+    color: var(--accent-2);
+  }
+  .compact li:not(:first-child) { padding-top: 0.9rem; }
+  .compact li:not(:last-child) { padding-bottom: 0.9rem; }
+  @media (max-width: 480px) {
+    .years, time { font-size: 0.69rem; }
+    main { width: calc(100% - 2.5rem); }
   }
 </style>

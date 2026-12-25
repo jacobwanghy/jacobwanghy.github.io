@@ -1,34 +1,16 @@
 ---
-// Base.astro — shared document shell: fonts, meta, OG/Twitter tags, nav, footer.
 import '../styles/global.css';
-import Backdrop from '../components/Backdrop.astro';
-import CallButton from '../components/CallButton.astro';
-import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
   description: string;
-  /** path like "/builds" for canonical + og:url */
   path?: string;
-  /** show the small top nav (hidden on home to keep it clean) */
-  nav?: boolean;
-  /** per-page OG image path under /public (defaults to the site card) */
   ogImage?: string;
 }
 
-const { title, description, path = '/', nav = true, ogImage = '/og.png' } = Astro.props;
-const site = 'https://jacobwang.space';
-const canonical = site + path;
-const ogImageUrl = site + ogImage;
-
-const navLinks = [
-  { label: 'home', href: '/' },
-  { label: 'thesis', href: '/thesis' },
-  { label: 'prev', href: '/prev' },
-  { label: 'awards', href: '/awards' },
-  { label: 'writing', href: '/writing' },
-  { label: 'now', href: '/now' },
-];
+const { title, description, path = '/', ogImage = '/og.png' } = Astro.props;
+const canonical = new URL(path, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
@@ -36,7 +18,7 @@ const navLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Jacob Wang</title>
+    <title>jacob wang</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
@@ -56,72 +38,11 @@ const navLinks = [
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- rss -->
-    <link rel="alternate" type="application/rss+xml" title="Jacob Wang · writing" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="writing" href="/rss.xml" />
 
-    <!-- fonts: one serif, loaded with display=swap to protect LCP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <Backdrop />
-    {
-      nav && (
-        <nav class="topnav">
-          <div class="nav-links">
-            {navLinks.map((l) => (
-              <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
-                {l.label}
-              </a>
-            ))}
-          </div>
-          <CallButton />
-        </nav>
-      )
-    }
-
     <slot />
-
-    <Footer />
-
-    <style>
-      .topnav {
-        max-width: var(--maxw);
-        margin: 0 auto;
-        padding: 1.4rem 24px 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        font-family: var(--mono);
-        font-size: 0.72rem;
-        letter-spacing: 0.04em;
-      }
-      .nav-links {
-        display: flex;
-        gap: 1.4rem;
-      }
-      @media (max-width: 540px) {
-        .nav-links {
-          display: grid;
-          grid-template-columns: repeat(3, auto);
-          gap: 0.4rem clamp(0.5rem, 8vw - 1rem, 1.4rem);
-        }
-      }
-      .nav-links a {
-        border-bottom: none;
-        color: var(--muted);
-      }
-      .nav-links a:hover {
-        color: var(--accent);
-      }
-      .nav-links a[aria-current='page'] {
-        color: var(--ink);
-      }
-    </style>
   </body>
 </html>
