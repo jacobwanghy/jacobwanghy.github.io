@@ -18,7 +18,7 @@ const ogImageUrl = new URL(ogImage, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>jacob wang</title>
+    <title>{path === '/' ? title : 'jacob wang'}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
@@ -40,7 +40,14 @@ const ogImageUrl = new URL(ogImage, Astro.site);
     <!-- rss -->
     <link rel="alternate" type="application/rss+xml" title="writing" href="/rss.xml" />
 
-    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    {path === '/' ? (
+      <>
+        <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
+      </>
+    ) : (
+      <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    )}
   </head>
   <body>
     <slot />

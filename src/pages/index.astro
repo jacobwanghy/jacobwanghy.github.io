@@ -1,29 +1,31 @@
 ---
-import EntryList from '../components/EntryList.astro';
-import WritingList from '../components/WritingList.astro';
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ContactIcons from '../components/ContactIcons.astro';
-import GridArt from '../components/GridArt.astro';
 
-const bio = "hey, i'm jacob. i'm taiwanese, grew up in singapore, and i'm moving to the bay. i'm interested in ai power, inference, finance, and philosophy. i love the cello, pick-up basketball, hiking, and spending time with friends and family.";
+const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving to the Bay. I'm interested in AI power, inference, finance, and philosophy. I love the cello, pick-up basketball, hiking, and spending time with friends and family.";
 
 const sections = [
   {
     label: 'building',
     entries: [
       {
-        name: 'ballast',
+        name: 'Ballast',
+        year: '2026 to now',
+        description: 'Rating how fast AI data centers can get power, and how often it gets cut',
         href: 'https://ballastgrid.com',
-        description: 'power diligence for ai data center sites',
       },
       {
-        name: 'solvere',
+        name: 'Solvere',
+        year: '2026',
+        description: 'Compliance training films for Singapore finance, $320k+ contracted, spun off',
         href: 'https://solvere.sg',
-        description: 'compliance training films for regulated finance, $320k+ contracted, spun off',
       },
       {
-        name: 'dronaqua',
-        description: 'patented pfas-detecting drones, $30k+ in grants and $1m+ in scholarships',
+        name: 'Dronaqua',
+        year: '2024 to 2026',
+        description: 'Patented PFAS-detecting drones, $30k+ in grants and $1M+ in scholarships',
+        href: 'https://www.uwcsea.edu.sg/spotlight/story/2025-2026/high-tech-low-impact',
       },
     ],
   },
@@ -31,16 +33,22 @@ const sections = [
     label: 'research',
     entries: [
       {
-        name: 'nus',
-        description: '160 years of us city-level macro data, presented at nber',
+        name: 'NUS Economics',
+        year: '2023 to 2026',
+        description: 'Built 160 years of US city-level macro data and presented it at the NBER',
+        href: 'https://fass.nus.edu.sg/ecs/',
       },
       {
-        name: 'mit sloan',
-        description: 'long-short equity on text data, 1.45 sharpe',
+        name: 'MIT Sloan',
+        year: '2024',
+        description: 'Long-short equity strategy trading on text data, 1.45 Sharpe in backtests',
+        href: 'https://mitsloan.mit.edu',
       },
       {
-        name: 'dymon asia',
-        description: 'systematic macro signals for an $8b+ fund',
+        name: 'Dymon Asia ($8B+ AUM)',
+        year: '2024',
+        description: 'Systematic macro factor signals for the treasury book, adding 15 bps',
+        href: 'https://www.dymonasia.com',
       },
     ],
   },
@@ -48,61 +56,178 @@ const sections = [
     label: 'past work',
     entries: [
       {
-        name: 'flexible-load-hc',
+        name: 'Flexible Load Hosting Capacity',
+        year: '2026',
+        description: 'How much more load the grid fits when large loads flex, IEEE Power and Energy Society',
         href: 'https://github.com/jacobwanghy/flexible-load-hc',
-        description: 'flexible grid connections for large loads, under review at ieee pes gm 2027',
       },
       {
-        name: 'multi-media cherenkov detector',
-        description: 'particle detector proof of principle with cern, 2x beamline for schools finalist',
+        name: 'Multi-Media Cherenkov Detector',
+        year: '2025',
+        description: 'Particle detector proof of principle, research conducted with CERN',
       },
       {
-        name: 'neutron spallation analysis',
+        name: 'Neutron Spallation Analysis',
+        year: '2024',
+        description: 'Neutron yield of spherical targets, research with the European Spallation Source',
         href: 'https://inspirehep.net/literature/2788078',
-        description: 'target geometry and neutron yield, with the european spallation source',
       },
-    ],
-  },
-  {
-    label: 'recognition',
-    entries: [
-      { name: 'usa math olympiad qualifier', description: 'top 250 of 300k' },
-      { name: 'nasa conrad challenge global finalist', description: 'top 5 of 5k' },
-      { name: 'davis scholar', description: 'university of pennsylvania' },
     ],
   },
 ];
+
+const recognition = [
+  ['USA Math Olympiad qualifier', '250 of 300k'],
+  ['British Math Olympiad Round 2 qualifier', '100 of 100k'],
+  ['NASA Conrad Challenge global finalist', '5 of 5k'],
+  ['UWC Davis Scholar', 'University of Pennsylvania'],
+];
+
+const essays = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
 ---
 
-<Base title="jacob wang" description={bio}>
+<Base title="Jacob Wang" description={bio}>
   <main>
     <header>
-      <h1>jacob wang</h1>
+      <h1>Jacob Wang</h1>
       <ContactIcons />
     </header>
-    <GridArt />
+    <figure>
+      <img src="/ercot-2023.svg" width="600" height="56" alt="" />
+      <figcaption>hours at risk, one ercot bus, 2023.</figcaption>
+    </figure>
     <p>{bio}</p>
 
     {sections.map(({ label, entries }) => (
       <section>
-        <h2 class="label">{label}</h2>
-        <EntryList entries={entries} />
+        <h2>{label}</h2>
+        <ul>
+          {entries.map(({ name, year, description, href }) => {
+            const Row = href ? 'a' : 'div';
+            return (
+              <li>
+                <Row class="entry" href={href}>
+                  <h3>{name}{href && <span aria-hidden="true">↗</span>}</h3>
+                  <span class="year">{year}</span>
+                  <p>{description}</p>
+                </Row>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     ))}
 
+    <section>
+      <h2>recognition</h2>
+      <ul class="recognition">
+        {recognition.map(([award, detail]) => (
+          <li>{award} <span>({detail})</span></li>
+        ))}
+      </ul>
+    </section>
+
     <section id="writing">
-      <h2 class="label">writing</h2>
-      <WritingList />
+      <h2>writing</h2>
+      <ul>
+        {essays.map(({ id, data }) => (
+          <li>
+            <a class="entry" href={`/writing/${id}`}>
+              <h3>{data.title[0].toUpperCase() + data.title.slice(1)}<span aria-hidden="true">↗</span></h3>
+              <time datetime={data.date.toISOString().slice(0, 10)}>{dateFormat.format(data.date)}</time>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   </main>
 </Base>
 
 <style>
+  @font-face {
+    font-family: Geist;
+    src: url('/fonts/geist.woff2') format('woff2');
+    font-weight: 400 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('/fonts/geist-mono.woff2') format('woff2');
+    font-weight: 400 500;
+    font-display: swap;
+  }
+
+  :global(body) {
+    --ink: #e8e6e1;
+    --muted: #85837d;
+    --amber: #d4a23c;
+    --mono: 'Geist Mono', monospace;
+    background: #0b0b0a;
+    color: var(--ink);
+    font: 400 16px/1.5 Geist, sans-serif;
+    text-transform: none;
+  }
+  main {
+    width: min(600px, 100% - 40px);
+    padding: 88px 0 96px;
+  }
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  section { margin-top: 48px; }
-  h2 { padding-bottom: 8px; }
+  figure { margin: 32px 0 28px; }
+  img { display: block; width: 100%; height: 56px; }
+  figcaption {
+    margin-top: 6px;
+    font: 400 11px/1.5 var(--mono);
+    color: var(--muted);
+  }
+  figure + p { text-wrap: balance; }
+  section { margin-top: 44px; }
+  h2 {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1c1c1a;
+    margin-bottom: 16px;
+  }
+  ul { display: grid; gap: 18px; }
+  .entry {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+  h3 span {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  a:hover h3, a:hover h3 span { color: var(--amber); }
+  .year, time {
+    font: 400 13px/1.5 var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .entry p {
+    grid-column: 1 / -1;
+    font-size: 15px;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .recognition {
+    gap: 8px;
+    font-size: 15px;
+  }
+  @media (max-width: 420px) {
+    .recognition { letter-spacing: -0.022em; }
+  }
+  .recognition span { color: var(--muted); }
 </style>
