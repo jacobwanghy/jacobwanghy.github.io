@@ -1,18 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
-import EntryList from './EntryList.astro';
 
-const format = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+const format = new Intl.DateTimeFormat('en-US', {
+  month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 const essays = (await getCollection('writing', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .map(({ id, data }) => ({
-    name: data.title,
-    description: format.format(data.date).toLowerCase(),
-    date: data.date.toISOString().slice(0, 10),
-    href: `/writing/${id}`,
-  }));
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<EntryList entries={essays} />
+<ul class="tight">
+  {essays.map(({ id, data }) => (
+    <li>
+      <a class="row" href={`/writing/${id}`}>
+        <span class="n">{data.title[0].toUpperCase() + data.title.slice(1)}</span>
+        <time class="y" datetime={data.date.toISOString().slice(0, 10)}>{format.format(data.date)}</time>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ContactIcons from '../../components/ContactIcons.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -17,50 +18,54 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const fmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' });
+const title = post.data.title[0].toUpperCase() + post.data.title.slice(1);
+const date = post.data.date.toLocaleDateString('en-US', {
+  timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric',
+});
 ---
 
 <Base
-  title={post.data.title}
+  title={title}
   description={post.data.description ?? post.data.title}
   path={`/writing/${post.id}`}
   ogImage={post.data.image}
 >
   <main>
-    <article class="prose">
-      <p class="label">
-        <a href="/#writing">← writing</a>
-      </p>
-      <h1>{post.data.title}</h1>
-      <p class="label byline">
-        {fmt(post.data.date)}{post.data.draft && <span class="draft-tag">draft</span>}
-      </p>
-      <Content />
-    </article>
+    <header>
+      <a class="n" href="/">Jacob Wang</a>
+      <ContactIcons />
+    </header>
+    <section>
+      <a class="back" href="/#writing">← writing</a>
+      <article>
+        <div class="row">
+          <h1>{title}</h1>
+          <time class="y" datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+        </div>
+        {post.data.draft && <p class="d">draft</p>}
+        <Content />
+      </article>
+    </section>
   </main>
 </Base>
 
 <style>
-  h1 { margin-top: 32px; }
-  .byline { margin-bottom: 32px; }
-  .draft-tag { display: block; }
-  .prose :global(p:not(.label)) { margin-bottom: 1.5em; }
-  .prose :global(h2) { margin: 32px 0 12px; }
-  .prose :global(blockquote) {
-    border-left: 2px solid var(--rule);
-    padding-left: 16px;
-    color: var(--muted);
+  header .n { font-size: 16px; }
+  .back {
+    display: block;
+    color: var(--mute);
+    font-size: 13px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
   }
-  .prose :global(p:not(.label) a) { text-decoration: underline; }
-  .prose :global(img) { max-width: 100%; height: auto; }
-  .prose :global(code), .prose :global(pre) {
-    font: inherit;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .prose :global(figcaption), .prose :global(.footnotes) {
-    color: var(--muted);
-    font-size: var(--secondary-size);
-  }
+  .back:hover { color: var(--ink); }
+  article { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+  .row { align-items: baseline; margin-bottom: 28px; }
+  article :global(p + p) { margin-top: 18px; }
+  article :global(h2) { margin-top: 32px; }
+  article :global(a) { text-decoration: underline; }
+  article :global(img) { max-width: 100%; height: auto; }
+  article :global(blockquote) { padding-left: 16px; border-left: 1px solid var(--line); color: var(--mute); }
+  article :global(pre) { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>
