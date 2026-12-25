@@ -40,7 +40,7 @@ const date = post.data.date.toLocaleDateString('en-US', {
       <article>
         <div class="row">
           <h1>{title}</h1>
-          <time class="y" datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>
         </div>
         {post.data.draft && <p class="d">draft</p>}
         <Content />
@@ -55,11 +55,17 @@ const date = post.data.date.toLocaleDateString('en-US', {
     display: block;
     color: var(--mute);
     font-size: 13px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
-  .back:hover { color: var(--ink); }
+  .back:hover, .back:focus-visible, header a.n:hover, article :global(a:hover) {
+    color: var(--wire);
+  }
+  time {
+    color: var(--mute);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
   article { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
   .row { align-items: baseline; margin-bottom: 28px; }
   article :global(p + p) { margin-top: 18px; }

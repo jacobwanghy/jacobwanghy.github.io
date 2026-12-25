@@ -9,7 +9,7 @@
   --ink: #e8e6e1;
   --mute: #8b8982;
   --line: #1f1f1d;
-  --wire: #cfccc4;
+  --wire: #c78a5c;
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,12 +34,11 @@ nav { display: flex; gap: 18px; color: var(--mute); }
 nav a { display: block; transition: color .15s; }
 nav a:hover,nav a:focus-visible { color: var(--ink); }
 nav svg { display: block; width: 17px; height: 17px; }
-#wires {
+#art {
   display: block;
   width: 100%;
-  height: 92px;
-  margin: 28px 0 30px;
-  touch-action: pan-y;
+  aspect-ratio: 640/176;
+  margin: 52px 0 56px;
 }
 .bio { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 section { margin-top: 72px; }
@@ -47,15 +46,11 @@ h2 {
   font-size: 13px;
   font-weight: 400;
   color: var(--mute);
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 section ul { display: grid; gap: 18px; }
-section ul.tight { gap: 7px; }
 .row { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
 .n { font-weight: 500; }
-.tight .n { font-weight: 400; }
 .arr {
   width: 9px;
   height: 9px;
@@ -65,13 +60,22 @@ section ul.tight { gap: 7px; }
   stroke-width: 1;
   transition: stroke .15s;
 }
-a:hover .arr,a:focus-visible .arr { stroke: var(--ink); }
-.y {
-  color: var(--mute);
-  font-size: 14px;
+a:hover .arr,a:focus-visible .arr { stroke: var(--wire); }
+.row b {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--wire);
   line-height: 22.5px;
-  font-variant-numeric: tabular-nums;
 }
+.two { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+.two span { display: block; }
+.wr {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 32px;
+  row-gap: 8px!important;
+}
+.wr a { transition: color .15s; }
+.wr a:hover,.wr a:focus-visible { color: var(--wire); }
 .d {
   grid-column: 1/-1;
   color: var(--mute);
@@ -81,6 +85,10 @@ a:hover .arr,a:focus-visible .arr { stroke: var(--ink); }
 a:focus-visible { outline: 1px solid var(--mute); outline-offset: 4px; }
 @media (max-width: 640px) {
   main { padding: 56px 20px 80px; }
-  #wires { height: 72px; }
+  #art { margin: 40px 0 44px; }
   section { margin-top: 56px; }
+  .two { column-gap: 20px; }
+}
+@media (max-width: 420px) {
+  .two,.wr { grid-template-columns: 1fr; }
 }

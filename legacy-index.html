@@ -26,7 +26,6 @@
     --bg2:    #e8ece7;
     --ink:    #181b18;
     --muted:  #6a6e68;
-    --dot:    #d4d8d1;
     --accent: #1f7a52;
     --accent-soft: rgba(31,122,82,0.26);
     --rule:   #dde1d9;
@@ -37,11 +36,6 @@
   body {
     min-height: 100vh; display: flex; align-items: flex-start;
     background-color: var(--bg);
-    background-image:
-      radial-gradient(130% 80% at 85% 8%, rgba(31,122,82,0.07), transparent 46%),
-      radial-gradient(var(--dot) 1.2px, transparent 1.3px);
-    background-size: auto, 24px 24px;
-    background-position: center, -1px -1px;
     color: var(--ink);
     font-family: "Newsreader", Georgia, "Times New Roman", serif;
     font-size: 19px;
@@ -50,16 +44,6 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-
-  /* layered signal motif at the base */
-  .signal {
-    position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
-    height: 44vh; min-height: 220px; z-index: 0; pointer-events: none;
-    color: var(--accent);
-    mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
-  }
-  .signal svg { width: 100%; height: 100%; display: block; }
 
   main {
     position: relative; z-index: 1;
@@ -102,8 +86,7 @@
   .d { margin: 0 0.5rem; color: var(--rule); }
 
   @media (max-width: 620px) {
-    body { font-size: 18px; align-items: flex-start; background-image: none; }
-    .signal { display: none; }
+    body { font-size: 18px; align-items: flex-start; }
     main { padding: 84px 26px 60px; }
     .intro { font-size: 1.18rem; }
     .cols { grid-template-columns: 1fr; gap: 2rem; }
@@ -112,43 +95,9 @@
     li { white-space: normal; }
   }
 
-  /* Touch devices (phones/tablets): no ambient design, just background + text */
-  @media (hover: none) and (pointer: coarse) {
-    body { background-image: none !important; }
-    .signal { display: none !important; }
-  }
 </style>
 </head>
 <body>
-
-  <div class="signal" aria-hidden="true">
-    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" fill="none">
-      <defs>
-        <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="currentColor" stop-opacity="0.12" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <!-- faint reference grid -->
-      <g stroke="currentColor" stroke-width="0.6" opacity="0.12">
-        <path d="M0 150 H1200" /><path d="M0 215 H1200" />
-        <path d="M250 60 V300" /><path d="M560 60 V300" /><path d="M870 60 V300" />
-      </g>
-      <!-- secondary, softer wave -->
-      <path d="M0 240 C 140 225, 220 180, 340 200 S 560 270, 700 225 S 920 150, 1060 195 S 1170 165, 1200 175"
-            stroke="currentColor" stroke-width="1.1" opacity="0.22" stroke-linecap="round" />
-      <!-- primary signal + area fill -->
-      <path d="M0 205 C 110 188, 165 120, 255 150 S 405 250, 505 200 S 645 92, 765 138 S 935 238, 1045 150 S 1155 100, 1200 128 L1200 300 L0 300 Z"
-            fill="url(#fill)" />
-      <path d="M0 205 C 110 188, 165 120, 255 150 S 405 250, 505 200 S 645 92, 765 138 S 935 238, 1045 150 S 1155 100, 1200 128"
-            stroke="currentColor" stroke-width="1.7" opacity="0.5" stroke-linecap="round" />
-      <!-- marked nodes -->
-      <circle cx="765" cy="138" r="4" fill="currentColor" opacity="0.8" />
-      <circle cx="765" cy="138" r="11" fill="none" stroke="currentColor" stroke-width="1" opacity="0.32" />
-      <circle cx="255" cy="150" r="3" fill="currentColor" opacity="0.55" />
-      <circle cx="1045" cy="150" r="3" fill="currentColor" opacity="0.55" />
-    </svg>
-  </div>
 
   <main>
     <p class="intro">

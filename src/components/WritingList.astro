@@ -1,20 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 
-const format = new Intl.DateTimeFormat('en-US', {
-  month: 'short', year: 'numeric', timeZone: 'UTC',
-});
 const essays = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<ul class="tight">
+<ul class="wr">
   {essays.map(({ id, data }) => (
-    <li>
-      <a class="row" href={`/writing/${id}`}>
-        <span class="n">{data.title[0].toUpperCase() + data.title.slice(1)}</span>
-        <time class="y" datetime={data.date.toISOString().slice(0, 10)}>{format.format(data.date)}</time>
-      </a>
-    </li>
+    <li><a href={`/writing/${id}`}>{data.title[0].toUpperCase() + data.title.slice(1)}</a></li>
   ))}
 </ul>

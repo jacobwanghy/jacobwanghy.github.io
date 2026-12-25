@@ -3,8 +3,10 @@ import Arrow from '../components/Arrow.astro';
 import Base from '../layouts/Base.astro';
 import ContactIcons from '../components/ContactIcons.astro';
 import WritingList from '../components/WritingList.astro';
+// Preserve the packed coordinates verbatim through the Astro build.
+import gridScript from '../scripts/texas-grid.js?raw';
 
-const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving to the Bay. I'm interested in AI power, inference, finance, and philosophy. I love the cello, pick-up basketball, hiking, and spending time with friends and family.";
+const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving to the Bay. I'm interested in AI power, inference, finance, and philosophy. I love the cello, basketball, hiking, and spending time with friends and family.";
 ---
 
 <Base title="Jacob Wang" description="Jacob Wang. Building Ballast.">
@@ -13,7 +15,7 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving
       <h1>Jacob Wang</h1>
       <ContactIcons />
     </header>
-    <svg id="wires" aria-hidden="true"></svg>
+    <canvas id="art" role="img" aria-label="Map of the Texas grid. Each spike is a grid location, and its height is the hours it was at risk in 2025."></canvas>
     <p class="bio">{bio}</p>
 
     <section>
@@ -22,43 +24,38 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving
         <li>
           <a class="row" href="https://ballastgrid.com">
             <span class="n">Ballast<Arrow /></span>
-            <span class="y">Now</span>
-            <span class="d">Rating how fast AI data centers can get power, and how often it gets cut</span>
+            <b>Now</b>
+            <span class="d">Pricing curtailment and time-to-power risk on billion-dollar AI data centers</span>
           </a>
         </li>
         <li>
           <a class="row" href="https://solvere.sg">
-            <span class="n">Solvere<Arrow /></span>
-            <span class="y">2026</span>
-            <span class="d">Compliance training films for Singapore finance, $320k+ contracted, spun off</span>
+            <span class="n">Solvere <i>(spun off)</i><Arrow /></span>
+            <span class="d">Full compliance training for 15+ MAS-regulated firms, $320k contracted ARR</span>
           </a>
         </li>
         <li>
           <a class="row" href="https://www.uwcsea.edu.sg/spotlight/story/2025-2026/high-tech-low-impact">
             <span class="n">Dronaqua<Arrow /></span>
-            <span class="y">2024–26</span>
-            <span class="d">Patented PFAS-detecting drones, $30k+ in grants and $1M+ in scholarships</span>
+            <span class="d">Patented solar drones that detect and treat PFAS, $30k+ grants, $1M+ scholarships</span>
           </a>
         </li>
         <li>
           <a class="row" href="https://github.com/jacobwanghy/flexible-load-hc">
             <span class="n">Flexible Load Hosting Capacity<Arrow /></span>
-            <span class="y">2026</span>
-            <span class="d">Capacity gains and curtailment burden when large loads flex, IEEE Power &amp; Energy Society</span>
+            <span class="d">15% more grid capacity for 1% curtailed energy across 449 buses, for IEEE PES</span>
           </a>
         </li>
         <li>
           <div class="row">
             <span class="n">Multi-Media Cherenkov Detector</span>
-            <span class="y">2025</span>
-            <span class="d">Particle detector proof of principle, research conducted with CERN</span>
+            <span class="d">Modular particle detector proof of principle built with CERN, BL4S finalist</span>
           </div>
         </li>
         <li>
           <a class="row" href="https://inspirehep.net/literature/2788078">
             <span class="n">Neutron Spallation Analysis<Arrow /></span>
-            <span class="y">2024</span>
-            <span class="d">Neutron yield of spherical targets, research with the European Spallation Source</span>
+            <span class="d">GEANT4 spallation off spherical lead targets, with the European Spallation Source</span>
           </a>
         </li>
       </ul>
@@ -69,35 +66,36 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving
       <ul>
         <li>
           <a class="row" href="https://fass.nus.edu.sg/ecs/">
-            <span class="n">NUS Economics<Arrow /></span>
-            <span class="y">2023–26</span>
-            <span class="d">Built 160 years of US city-level macro data and presented it at the NBER</span>
+            <span class="n">National University of Singapore Economics Department<Arrow /></span>
+            <span class="d">160 years of US city-level macro data, $100k AcRF grant, presented at the NBER</span>
           </a>
         </li>
         <li>
           <a class="row" href="https://mitsloan.mit.edu">
-            <span class="n">MIT Sloan<Arrow /></span>
-            <span class="y">2024</span>
-            <span class="d">Long-short equity strategy trading on text data, 1.45 Sharpe in backtests</span>
+            <span class="n">Massachusetts Institute of Technology Sloan School<Arrow /></span>
+            <span class="d">Long-short equity strategy on alternative text data, 1.45 Sharpe in backtests</span>
           </a>
         </li>
         <li>
           <a class="row" href="https://www.dymonasia.com">
-            <span class="n">Dymon Asia <i>(&gt;$8B AUM)</i><Arrow /></span>
-            <span class="y">2024</span>
-            <span class="d">Systematic macro factor signals for the treasury book, adding 15 bps</span>
+            <span class="n">Dymon Asia Capital <i>(&gt;$8B AUM fund)</i><Arrow /></span>
+            <span class="d">Quant research on systematic macro factor signals, +15 bps on the treasury book</span>
           </a>
         </li>
       </ul>
     </section>
 
     <section>
-      <h2>recognition</h2>
-      <ul class="tight">
-        <li>USA Math Olympiad qualifier <i>(250 of 300k)</i></li>
-        <li>British Math Olympiad Round 2 qualifier <i>(100 of 100k)</i></li>
-        <li>NASA Conrad Challenge global finalist <i>(5 of 5k)</i></li>
-        <li>UWC Davis Scholar <i>(Wharton)</i></li>
+      <h2>honors</h2>
+      <ul class="two">
+        <li><span class="n">UWC Davis Scholar</span><span class="d">The Wharton School</span></li>
+        <li><span class="n">Tangent Fellow</span><span class="d">$200k investment offer</span></li>
+        <li><span class="n">USA Math Olympiad</span><span class="d">Qualifier, 250 of 300k</span></li>
+        <li><span class="n">British Math Olympiad R2</span><span class="d">Qualifier, 100 of 100k</span></li>
+        <li><span class="n">NASA Conrad Challenge</span><span class="d">Global finalist, 5 of 5k</span></li>
+        <li><span class="n">Physics Bowl</span><span class="d">3rd in Asia, 3 of 10k</span></li>
+        <li><span class="n">AMC 12A</span><span class="d">1st in Asia, 1 of 24k</span></li>
+        <li><span class="n">National Economics Challenge</span><span class="d">1st in region, 1 of 20k</span></li>
       </ul>
     </section>
 
@@ -107,21 +105,5 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and I'm moving
     </section>
   </main>
 
-  <script is:inline>
-// Four wires: a power line and the four strings of a cello. Move across one to pluck it.
-(()=>{const s=document.getElementById('wires'),NS='http://www.w3.org/2000/svg',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const W=[1.3,1.1,.9,.7].map((w,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('fill','none');p.setAttribute('stroke','var(--wire)');p.setAttribute('stroke-width',w);s.append(p);return{p,i,a:0,t:0,x:.5,f:15+i*4}});
-let w,h,raf=0,last=null;
-// rest shape: wires start high on the left, sag, and fan out to the right
-const y=(o,u)=>{const A=h*(.06+o.i*.09),B=h*(.02+o.i*.17),sag=h*(.34+o.i*.05);return A+(B-A)*u+sag*4*u*(1-u)*(1-.35*u)};
-const draw=n=>{let live=false;for(const o of W){let d='',e=0,T=(n-o.t)/1000;if(o.a){e=o.a*Math.exp(-T*1.9);if(Math.abs(e)<.15)o.a=e=0;else live=true}
-for(let k=0;k<=80;k++){const u=k/80,sh=u<o.x?u/o.x:(1-u)/(1-o.x),m=Math.sin(Math.PI*u)*.6+sh*.4*Math.exp(-T*5||0);d+=(k?'L':'M')+(u*w).toFixed(1)+' '+(y(o,u)+(e?e*m*Math.cos(T*o.f):0)).toFixed(2)}
-o.p.setAttribute('d',d)}raf=live?requestAnimationFrame(draw):0};
-const go=()=>{if(!raf)raf=requestAnimationFrame(draw)};
-const pluck=(o,x,a)=>{if(still)return;o.a=a;o.t=performance.now();o.x=Math.min(.92,Math.max(.08,x));go()};
-const size=()=>{const r=s.getBoundingClientRect();w=r.width;h=r.height;s.setAttribute('viewBox',`0 0 ${w} ${h}`);draw(performance.now())};
-s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;if(last)for(const o of W){const a=last[1]-y(o,last[0]/w),b=Y-y(o,X/w);if(a*b<0)pluck(o,X/w,Math.max(-9,Math.min(9,(Y-last[1])*1.2))||6)}last=[X,Y]});
-s.addEventListener('pointerleave',()=>last=null);addEventListener('resize',size);size();
-W.forEach((o,i)=>setTimeout(()=>pluck(o,.3,4),500+i*140))})();
-</script>
+  <script is:inline set:html={gridScript}></script>
 </Base>
