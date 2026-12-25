@@ -83,7 +83,7 @@ a:hover .arr,a:focus-visible .arr { stroke: var(--wire); }
 a:focus-visible { outline: 1px solid var(--mute); outline-offset: 4px; }
 @media (max-width: 640px) {
   main { padding: 56px 20px 80px; }
-  #art { margin: 40px 0 44px; }
+  #art { aspect-ratio: auto; height: 150px; margin: 32px 0 36px; }
   section { margin-top: 56px; }
   .bio + section { margin-top: 45px; }
   .hon li { gap: 14px; }

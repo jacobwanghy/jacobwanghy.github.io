@@ -3,8 +3,7 @@ import Arrow from '../components/Arrow.astro';
 import Base from '../layouts/Base.astro';
 import ContactIcons from '../components/ContactIcons.astro';
 import WritingList from '../components/WritingList.astro';
-// Preserve the packed coordinates verbatim through the Astro build.
-import gridScript from '../scripts/texas-grid.js?raw';
+import hillsScript from '../scripts/hills.js?raw';
 
 const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred Wharton to build in the Bay. I'm interested in AI power, inference, finance, and philosophy. I love the cello, basketball, hiking, and spending time with friends and family.";
 ---
@@ -15,7 +14,7 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
       <h1>Jacob Wang</h1>
       <ContactIcons />
     </header>
-    <canvas id="art" role="img" aria-label="Map of the Texas grid. Each spike is a grid location, and its height is the hours it was at risk in 2025."></canvas>
+    <canvas id="art" role="img" aria-label="Line drawing of hills with a ball rolling on them."></canvas>
     <p class="bio">{bio}</p>
 
     <section>
@@ -89,13 +88,13 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
       <h2>honors</h2>
       <ul class="hon">
         <li><span class="n">UWC Davis Scholar</span><span class="d">Wharton</span></li>
-        <li><span class="n">Tangent Fellow</span><span class="d">$200k offer</span></li>
-        <li><span class="n">USA Math Olympiad Qualifier</span><span class="d">250 of 300k</span></li>
-        <li><span class="n">British Math Olympiad R2 Qualifier</span><span class="d">100 of 100k</span></li>
-        <li><span class="n">NASA Conrad Challenge Global Finalist</span><span class="d">5 of 5k</span></li>
-        <li><span class="n">Physics Bowl, 3rd in Asia</span><span class="d">3 of 10k</span></li>
-        <li><span class="n">AMC 12A, 1st in Asia</span><span class="d">1 of 24k</span></li>
-        <li><span class="n">National Economics Challenge, 1st in Region</span><span class="d">1 of 20k</span></li>
+        <li><span class="n">Tangent Fellow</span><span class="d">$200k investment offer</span></li>
+        <li><span class="n">USA Math Olympiad Qualifier</span><span class="d">250/300k</span></li>
+        <li><span class="n">British Math Olympiad R2 Qualifier</span><span class="d">100/100k</span></li>
+        <li><span class="n">NASA Conrad Challenge Global Finalist</span><span class="d">5/5k</span></li>
+        <li><span class="n">Physics Bowl, 3rd in Asia</span><span class="d">3/10k</span></li>
+        <li><span class="n">AMC 12A, 1st in Asia</span><span class="d">1/24k</span></li>
+        <li><span class="n">National Economics Challenge, 1st in Region</span><span class="d">1/20k</span></li>
       </ul>
     </section>
 
@@ -105,5 +104,5 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
     </section>
   </main>
 
-  <script is:inline set:html={gridScript}></script>
+  <script is:inline set:html={hillsScript}></script>
 </Base>
