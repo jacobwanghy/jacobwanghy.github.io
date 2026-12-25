@@ -42,6 +42,7 @@ nav svg { display: block; width: 17px; height: 17px; }
 }
 .bio { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 section { margin-top: 72px; }
+.bio + section { margin-top: 58px; }
 h2 {
   font-size: 13px;
   font-weight: 400;
@@ -51,6 +52,7 @@ h2 {
 section ul { display: grid; gap: 18px; }
 .row { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
 .n { font-weight: 500; }
+.n i { color: inherit; }
 .arr {
   width: 9px;
   height: 9px;
@@ -67,13 +69,9 @@ a:hover .arr,a:focus-visible .arr { stroke: var(--wire); }
   color: var(--wire);
   line-height: 22.5px;
 }
-.two { grid-template-columns: 1fr 1fr; column-gap: 32px; }
-.two span { display: block; }
-.wr {
-  grid-template-columns: 1fr 1fr;
-  column-gap: 32px;
-  row-gap: 8px!important;
-}
+.hon, .wr { gap: 9px; }
+.hon li { display: flex; justify-content: space-between; gap: 24px; }
+.hon .d { margin: 0; text-align: right; white-space: nowrap; }
 .wr a { transition: color .15s; }
 .wr a:hover,.wr a:focus-visible { color: var(--wire); }
 .d {
@@ -87,8 +85,6 @@ a:focus-visible { outline: 1px solid var(--mute); outline-offset: 4px; }
   main { padding: 56px 20px 80px; }
   #art { margin: 40px 0 44px; }
   section { margin-top: 56px; }
-  .two { column-gap: 20px; }
-}
-@media (max-width: 420px) {
-  .two,.wr { grid-template-columns: 1fr; }
+  .bio + section { margin-top: 45px; }
+  .hon li { gap: 14px; }
 }
