@@ -1,7 +1,6 @@
 (() => {
   const canvas = document.getElementById('art');
   const ctx = canvas.getContext('2d');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const height = 176, radius = 5.5;
   const layers = [
     [62, 30, .010, .3, .20],
@@ -15,7 +14,7 @@
   }
   const ground = x => hill(3, x) - radius;
   let x = 120, y = -10, vx = 60, vy = 0, airborne = true;
-  let target = null, offset = 0, hop = 0;
+  let target = null, offset = 0;
   let scale = 1, width = 0, visible = true, last = 0, frame = 0;
   const clamp = value => Math.max(radius, Math.min(width - radius, value));
 
@@ -41,18 +40,6 @@
   }
 
   function update(dt, now) {
-    if (reduced.matches) {
-      // No idle rolling or parallax. Follow input directly, with a small tap response.
-      offset = 0;
-      x = target ?? width * .62;
-      const progress = Math.min(1, (now - hop) / 260);
-      y = ground(x) - (hop ? 12 * Math.sin(Math.PI * Math.max(0, progress)) : 0);
-      if (progress >= 1) hop = 0;
-      vx = vy = 0;
-      airborne = false;
-      return;
-    }
-
     offset += ((target === null ? 0 : target / width - .5) - offset) * Math.min(1, dt * 4);
     if (target !== null) vx += Math.max(-1, Math.min(1, (target - x) / 60)) * 230 * dt;
     else vx += Math.sin(now / 2600) * 70 * dt;
@@ -99,7 +86,7 @@
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, 7);
     ctx.fill();
-    if (!reduced.matches || hop) schedule();
+    schedule();
   }
 
   function aim(point) {
@@ -108,14 +95,11 @@
   }
 
   function bounce() {
-    if (reduced.matches) hop = performance.now();
-    else {
-      // Even an early or repeated tap should keep the ball on screen.
-      if (y < radius) y = ground(x);
-      vy = -Math.min(265, Math.sqrt(2 * 520 * (y - radius)));
-      airborne = true;
-      if (target !== null && (target - x) * vx < 0) vx = 0;
-    }
+    // Even an early or repeated tap should keep the ball on screen.
+    if (y < radius) y = ground(x);
+    vy = -Math.min(265, Math.sqrt(2 * 520 * (y - radius)));
+    airborne = true;
+    if (target !== null && (target - x) * vx < 0) vx = 0;
     schedule();
   }
 
@@ -125,12 +109,12 @@
     canvas.addEventListener('pointermove', aim);
     canvas.addEventListener('pointerleave', event => {
       // Touch and pen send pointerleave on lift. Keep their last target.
-      if (event.pointerType === 'mouse' && !reduced.matches) target = null;
+      if (event.pointerType === 'mouse') target = null;
     });
     canvas.addEventListener('pointercancel', () => { target = null; });
   } else {
     canvas.addEventListener('mousemove', aim);
-    canvas.addEventListener('mouseleave', () => { if (!reduced.matches) target = null; });
+    canvas.addEventListener('mouseleave', () => { target = null; });
     canvas.addEventListener('touchmove', event => aim(event.touches[0]), { passive: true });
   }
   canvas.addEventListener('click', event => {
@@ -155,7 +139,5 @@
       schedule();
     }).observe(canvas);
   }
-  if (reduced.addEventListener) reduced.addEventListener('change', schedule);
-  else reduced.addListener(schedule);
   resize();
 })();
