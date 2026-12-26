@@ -41,7 +41,16 @@ nav svg { display: block; width: 17px; height: 17px; }
   margin: 52px 0 56px;
 }
 .bio { font-size: 16px; line-height: 1.55; text-wrap: pretty; }
-section { margin-top: 72px; }
+section { --section-gap: 72px; margin-top: var(--section-gap); }
+section + section { position: relative; }
+section + section::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc((var(--section-gap) + 1px) / -2);
+  height: 1px;
+  background: rgb(255 255 255 / 10%);
+}
 .bio + section { margin-top: 58px; }
 h2 {
   font-size: 13px;
@@ -79,6 +88,6 @@ a:focus-visible { outline: 1px solid var(--mute); outline-offset: 4px; }
 @media (max-width: 640px) {
   main { padding: 56px 20px 80px; }
   #art { aspect-ratio: auto; height: 150px; margin: 32px 0 36px; }
-  section { margin-top: 56px; }
+  section { --section-gap: 56px; }
   .bio + section { margin-top: 45px; }
 }
