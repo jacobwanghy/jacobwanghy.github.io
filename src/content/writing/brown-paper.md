@@ -2,7 +2,6 @@
 title: "Brown paper"
 date: 2026-12-27
 description: "where does all the time we save go?"
-sentenceCase: false
 ---
 
 when stanley jevons died in 1882, he left behind so much brown packing paper that fifty years later his children still hadn’t used it all. he had been convinced that paper was going to run out.

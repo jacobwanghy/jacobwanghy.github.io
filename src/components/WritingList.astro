@@ -9,6 +9,10 @@ const descriptions: Record<string, string> = {
   'the-hundred-year-flood': 'At what point does repeated chance become fate?',
 };
 
+if (Astro.url.pathname === '/') {
+  descriptions['brown-paper'] = 'Where does all the time we save go?';
+}
+
 const essays = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
