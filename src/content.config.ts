@@ -12,8 +12,8 @@ const writing = defineCollection({
     image: z.string().optional(),
     // drafts are hidden from the published index + RSS, visible in `astro dev`
     draft: z.boolean().default(false),
-    // render this post in normal sentence case instead of the site-wide lowercase
-    sentenceCase: z.boolean().default(false),
+    // Opt out of the usual title and date capitalization for lowercase essays.
+    sentenceCase: z.boolean().default(true),
   }),
 });
 

@@ -26,7 +26,7 @@ const essays = (await getCollection('writing', ({ data }) => !data.draft))
   </svg></PortfolioRow>
   {essays.map(({ id, data }) => (
     <PortfolioRow href={`/writing/${id}`} description={descriptions[id] ?? data.description}>
-      {data.title[0].toUpperCase() + data.title.slice(1)}
+      {data.sentenceCase ? data.title[0].toUpperCase() + data.title.slice(1) : data.title}
     </PortfolioRow>
   ))}
 </ul>
