@@ -1,5 +1,5 @@
 ---
-import Arrow from '../components/Arrow.astro';
+import PortfolioRow from '../components/PortfolioRow.astro';
 import Base from '../layouts/Base.astro';
 import ContactIcons from '../components/ContactIcons.astro';
 import WritingList from '../components/WritingList.astro';
@@ -20,80 +20,66 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
     <section>
       <h2>projects</h2>
       <ul>
-        <li>
-          <a class="row" href="https://ballastgrid.com">
-            <span class="n">Ballast<Arrow /></span>
-            <b>Now</b>
-            <span class="d">Pricing curtailment and time-to-power risk on billion-dollar AI data centers</span>
-          </a>
-        </li>
-        <li>
-          <a class="row" href="https://solvere.sg">
-            <span class="n">Solvere <i>(spun off)</i><Arrow /></span>
-            <span class="d">Full compliance training for 15+ MAS-regulated firms, $320k contracted ARR</span>
-          </a>
-        </li>
-        <li>
-          <a class="row" href="https://www.uwcsea.edu.sg/spotlight/story/2025-2026/high-tech-low-impact">
-            <span class="n">Dronaqua<Arrow /></span>
-            <span class="d">Patented solar drones that detect and treat PFAS, $30k+ grants, $1M+ scholarships</span>
-          </a>
-        </li>
-        <li>
-          <a class="row" href="https://github.com/jacobwanghy/flexible-load-hc">
-            <span class="n">Flexible Load Hosting Capacity<Arrow /></span>
-            <span class="d">15% more grid capacity for 1% curtailed energy across 449 buses, for IEEE PES</span>
-          </a>
-        </li>
-        <li>
-          <div class="row">
-            <span class="n">Multi-Media Cherenkov Detector</span>
-            <span class="d">Modular particle detector proof of principle built with CERN, BL4S finalist</span>
-          </div>
-        </li>
-        <li>
-          <a class="row" href="https://inspirehep.net/literature/2788078">
-            <span class="n">Neutron Spallation Analysis<Arrow /></span>
-            <span class="d">GEANT4 spallation off spherical lead targets, with the European Spallation Source</span>
-          </a>
-        </li>
+        <PortfolioRow href="https://ballastgrid.com" label="Now"
+          description="Pricing curtailment and time-to-power risk on billion-dollar AI data centers"
+        >Ballast</PortfolioRow>
+        <PortfolioRow href="https://solvere.sg"
+          description="Full compliance training for 15+ MAS-regulated firms, $320k contracted ARR"
+        >Solvere <i>(spun off)</i></PortfolioRow>
+        <PortfolioRow href="https://www.uwcsea.edu.sg/spotlight/story/2025-2026/high-tech-low-impact"
+          description="Patented solar drones that detect and treat PFAS, $30k+ grants, $1M+ scholarships"
+        >Dronaqua</PortfolioRow>
+        <PortfolioRow href="https://github.com/jacobwanghy/flexible-load-hc"
+          description="15% more grid capacity for 1% curtailed energy across 449 buses, for IEEE PES"
+        >Flexible Load Hosting Capacity</PortfolioRow>
+        <PortfolioRow
+          description="Modular particle detector proof of principle built with CERN, BL4S finalist"
+        >Multi-Media Cherenkov Detector</PortfolioRow>
+        <PortfolioRow href="https://inspirehep.net/literature/2788078"
+          description="GEANT4 spallation off spherical lead targets, with the European Spallation Source"
+        >Neutron Spallation Analysis</PortfolioRow>
       </ul>
     </section>
 
     <section>
       <h2>research</h2>
       <ul>
-        <li>
-          <a class="row" href="https://fass.nus.edu.sg/ecs/">
-            <span class="n">National University of Singapore Economics Department<Arrow /></span>
-            <span class="d">160 years of US city-level macro data, $100k AcRF grant, presented at the NBER</span>
-          </a>
-        </li>
-        <li>
-          <a class="row" href="https://mitsloan.mit.edu">
-            <span class="n">Massachusetts Institute of Technology Sloan School<Arrow /></span>
-            <span class="d">Long-short equity strategy on alternative text data, 1.45 Sharpe in backtests</span>
-          </a>
-        </li>
-        <li>
-          <a class="row" href="https://www.dymonasia.com">
-            <span class="n">Dymon Asia Capital <i>(&gt;$8B AUM fund)</i><Arrow /></span>
-            <span class="d">Quant research on systematic macro factor signals, +15 bps on the treasury book</span>
-          </a>
-        </li>
+        <PortfolioRow href="https://fass.nus.edu.sg/ecs/"
+          description="160 years of US city-level macro data, $100k AcRF grant, presented at the NBER"
+        >National University of Singapore Economics Department</PortfolioRow>
+        <PortfolioRow href="https://mitsloan.mit.edu"
+          description="Long-short equity strategy on alternative text data, 1.45 Sharpe in backtests"
+        >Massachusetts Institute of Technology Sloan School</PortfolioRow>
+        <PortfolioRow href="https://www.dymonasia.com"
+          description="Quant research on systematic macro factor signals, +15 bps on the treasury book"
+        >Dymon Asia Capital <i>(&gt;$8B AUM fund)</i></PortfolioRow>
       </ul>
     </section>
 
     <section>
       <h2>recognitions</h2>
-      <ul class="hon">
-        <li><span class="n">UWC Davis Scholar</span><span class="d">Wharton</span></li>
-        <li><span class="n">Tangent Fellow</span><span class="d">declined $200k</span></li>
-        <li><span class="n">Y Combinator Grantee</span><span class="d">$30k+ Compute</span></li>
-        <li><span class="n">USA Math Olympiad Qualifier</span><span class="d">250/300k</span></li>
-        <li><span class="n">British Math Olympiad R2 Qualifier</span><span class="d">100/100k</span></li>
-        <li><span class="n">NASA Conrad Challenge Global Finalist</span><span class="d">5/5k</span></li>
-        <li><span class="n">National Economics Challenge, Regional Winner</span><span class="d">1/20k</span></li>
+      <ul>
+        <PortfolioRow href="https://www.davisuwcscholars.org/"
+          description="Largest private international scholarship, awarded for Wharton"
+        >Davis UWC Scholar</PortfolioRow>
+        <PortfolioRow href="https://tangent.org.sg/cohorts#solvere"
+          description="Only company in the cohort offered a $200k investment, declined"
+        >Tangent Fellow</PortfolioRow>
+        <PortfolioRow href="https://www.ycombinator.com/"
+          description="$30k+ in compute credits to explore startups"
+        >Y Combinator Grantee</PortfolioRow>
+        <PortfolioRow href="https://maa.org/maa-invitational-competitions/"
+          description="Top 250 of 300k, 1st in Asia on the AMC 12A"
+        >USA Math Olympiad Qualifier</PortfolioRow>
+        <PortfolioRow href="https://bmos.ukmt.org.uk/home/bmo"
+          description="Top 100 of 100k, tied 1st in the world on the UKMT Senior"
+        >British Math Olympiad R2 Qualifier</PortfolioRow>
+        <PortfolioRow href="https://conrad.spacecenter.org/"
+          description="Top 5 of 5k with Dronaqua, invited to Space Center Houston"
+        >NASA Conrad Challenge Global Finalist</PortfolioRow>
+        <PortfolioRow href="https://nec.councilforeconed.org/"
+          description="1st of 20k, Hall of Fame in macro and international trade"
+        >National Economics Challenge, Regional Winner</PortfolioRow>
       </ul>
     </section>
 

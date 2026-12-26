@@ -1,12 +1,44 @@
 ---
 import { getCollection } from 'astro:content';
+import PortfolioRow from './PortfolioRow.astro';
+
+const descriptions: Record<string, string> = {
+  'how-often': 'How much of my own life was I actually present for?',
+  'forever': 'When does something you did once become who you are?',
+  'staying-confused': 'Can you stay in the room with a question that has no answer?',
+  'the-hundred-year-flood': 'At what point does repeated chance become fate?',
+};
 
 const essays = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<ul class="wr">
+<ul>
+  <PortfolioRow href="https://ballastgrid.com/thesis"
+    description="What is a promise of power worth if nobody measures it?"
+  ><span class="sr-only">Pinned </span>My Thesis<svg
+    class="pin" width="13" height="13" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" stroke-width="1.7"
+    stroke-linecap="round" stroke-linejoin="round"
+    aria-hidden="true" focusable="false"
+  >
+    <path d="M15 3l6 6-2 1-4 4v4l-9-9h4l4-4zM10.5 13.5 4 20" />
+  </svg></PortfolioRow>
   {essays.map(({ id, data }) => (
-    <li><a href={`/writing/${id}`}>{data.title[0].toUpperCase() + data.title.slice(1)}</a></li>
+    <PortfolioRow href={`/writing/${id}`} description={descriptions[id] ?? data.description}>
+      {data.title[0].toUpperCase() + data.title.slice(1)}
+    </PortfolioRow>
   ))}
 </ul>
+
+<style>
+  .pin { color: var(--mute); margin-left: 6px; vertical-align: -1px; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

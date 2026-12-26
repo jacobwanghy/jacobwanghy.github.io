@@ -1,0 +1,20 @@
+---
+import Arrow from './Arrow.astro';
+
+interface Props {
+  href?: string;
+  description?: string;
+  label?: string;
+}
+
+const { href, description, label } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<li>
+  <Tag class="row" href={href}>
+    <span class="n"><slot />{href && <Arrow />}</span>
+    {label && <b>{label}</b>}
+    {description && <span class="d">{description}</span>}
+  </Tag>
+</li>

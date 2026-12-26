@@ -69,11 +69,6 @@ a:hover .arr,a:focus-visible .arr { stroke: var(--wire); }
   color: var(--wire);
   line-height: 22.5px;
 }
-.hon, .wr { gap: 9px; }
-.hon li { display: flex; justify-content: space-between; gap: 24px; }
-.hon .d { margin: 0; text-align: right; white-space: nowrap; }
-.wr a { transition: color .15s; }
-.wr a:hover,.wr a:focus-visible { color: var(--wire); }
 .d {
   grid-column: 1/-1;
   color: var(--mute);
@@ -86,5 +81,4 @@ a:focus-visible { outline: 1px solid var(--mute); outline-offset: 4px; }
   #art { aspect-ratio: auto; height: 150px; margin: 32px 0 36px; }
   section { margin-top: 56px; }
   .bio + section { margin-top: 45px; }
-  .hon li { gap: 14px; }
 }
