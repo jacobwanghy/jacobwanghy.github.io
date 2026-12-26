@@ -1,5 +1,5 @@
 ---
-title: "brown paper"
+title: "Brown paper"
 date: 2026-12-27
 description: "where does all the time we save go?"
 sentenceCase: false
