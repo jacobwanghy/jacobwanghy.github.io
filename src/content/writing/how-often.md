@@ -8,7 +8,7 @@ image: /og-how-often.png
 
 i spend most nights now counting how often.
 
-how often a piece of the texas grid runs out of room. how often a data center would be asked to switch off. luke and i built everything around that one question, because the industry kept answering a different one. it asks how much. one percent of your energy a year, it says, as if that settles it. when we actually counted, one percent usually meant being cut in about a third of all hours. thousands of small interruptions, each too shallow to notice, none of them written in the contract.
+how often a piece of the texas grid runs out of room. how often a data center would be asked to switch off. i built everything around that one question, because the industry kept answering a different one. it asks how much. one percent of your energy a year, it says, as if that settles it. when i actually counted, one percent usually meant being cut in about a third of all hours. thousands of small interruptions, each too shallow to notice, none of them written in the contract.
 
 i was proud of that finding for about a day. then it started looking back at me.
 
@@ -20,7 +20,7 @@ i can tell you the worst year on record for a substation outside abilene. i coul
 
 there is a version of ambition that is exactly this: being curtailed in a third of your hours, by your own hand, and calling it one percent. nothing ever feels like a sacrifice, because nothing is ever big enough to be one. you don't lose people in a fight. you lose them in the gaps between messages, a little more often than you meant to.
 
-i don't have a fix. i am not going to stop. there is a date circled nine days from now and i want it more than i want to be balanced, and pretending otherwise would be its own kind of lie.
+i don't have a fix. i am not going to stop. there is something i am building and i want it more than i want to be balanced, and pretending otherwise would be its own kind of lie.
 
 but i have started keeping a second count. not how much time i gave someone. how often i showed up.
 

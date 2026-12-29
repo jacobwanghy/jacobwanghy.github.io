@@ -10,7 +10,7 @@ export default defineConfig({
     '/awards': { status: 301, destination: '/' },
     '/now': { status: 301, destination: '/' },
     '/call': { status: 301, destination: '/' },
-    '/thesis': { status: 301, destination: '/writing/how-often' },
+    '/thesis': { status: 301, destination: 'https://ballastgrid.com/thesis' },
   },
   build: { format: 'directory' },
 });
