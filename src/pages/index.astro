@@ -9,7 +9,7 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
 ---
 
 <Base title="Jacob Wang" description="Jacob Wang. Building Ballast.">
-  <main>
+  <main class="home">
     <header>
       <h1>Jacob Wang</h1>
       <ContactIcons />
@@ -26,53 +26,44 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
           description="The rating for power"
         >Ballast</PortfolioRow>
         <PortfolioRow href="https://solvere.sg"
-          description="Gamified compliance training, $320k contracted ARR & serviced 15+ FIs"
+          description="Gamified compliance training, $320k contracted ARR, 15+ FIs"
         >Solvere <i>(spun off)</i></PortfolioRow>
         <PortfolioRow href="https://www.uwcsea.edu.sg/spotlight/story/2025-2026/high-tech-low-impact"
-          description="Patented solar drones that treat PFAS, $30k+ in grants & supplied SG gov"
+          description="Patented solar drones that treat PFAS, $30k+ in grants, supplied SG gov"
         >Dronaqua</PortfolioRow>
+        <PortfolioRow
+          description="Modular multi-medium Cherenkov detector, built with CERN for the T9 beamline"
+        >Halo</PortfolioRow>
+        <PortfolioRow href="https://inspirehep.net/literature/2788078"
+          description="GEANT4 neutron spallation on lead up to 2 GeV/c, with the European Spallation Source"
+        >Spall</PortfolioRow>
         <PortfolioRow href="https://github.com/jacobwanghy/flexible-load-hc"
-          description="15% more grid capacity for 1% curtailed energy, for IEEE PES"
+          description="Hosting capacity for flexible large loads, +15% at 1% curtailed energy, for IEEE PES"
         >Headroom</PortfolioRow>
         <PortfolioRow href="https://stockholmwaterfoundation.org/stockholm-junior-water-prize/"
           description="National co-host for the Stockholm Junior Water Prize"
         >SJWP</PortfolioRow>
-        <PortfolioRow
-          description="Modular multi-media Cherenkov detector, built with CERN"
-        >Halo</PortfolioRow>
-        <PortfolioRow href="https://inspirehep.net/literature/2788078"
-          description="GEANT4 neutron spallation on lead, with the European Spallation Source"
-        >Spall</PortfolioRow>
       </ul>
     </section>
 
     <section>
-      <h2>research</h2>
+      <h2>experience</h2>
       <ul>
-        <PortfolioRow href="https://fass.nus.edu.sg/ecs/"
-          description="Urban economics on a 160-year panel of US cities, $100k grant, presented at NBER"
-        >NUS Economics</PortfolioRow>
         <PortfolioRow href="https://mitsloan.mit.edu"
           description="NLP alpha signals for long-short equity, 1.45 backtested Sharpe"
         >MIT Sloan School</PortfolioRow>
         <PortfolioRow href="https://www.dymonasia.com"
-          description="Macro factor signals, +15 bps on the treasury book"
-        >Dymon Asia <i>($8B+ AUM fund)</i></PortfolioRow>
+          description="Quant intern, macro factor signals, +15 bps on the treasury book"
+        >Dymon Asia <i>($8B+ hedge fund)</i></PortfolioRow>
+        <PortfolioRow href="https://fass.nus.edu.sg/ecs/"
+          description="Urban economics on a 160-year panel of US cities, $100k grant, presented at NBER"
+        >NUS Economics</PortfolioRow>
       </ul>
     </section>
 
     <section>
       <h2>recognitions</h2>
       <ul>
-        <PortfolioRow href="https://www.davisuwcscholars.org/"
-          description="Largest private international undergrad award"
-        >Davis UWC Scholar</PortfolioRow>
-        <PortfolioRow
-          description="$1M+ in offers"
-        >Academic Scholarships</PortfolioRow>
-        <PortfolioRow href="https://tangent.org.sg/cohorts#solvere"
-          description="Turned down $200k"
-        >Tangent Fellow</PortfolioRow>
         <PortfolioRow href="https://www.ycombinator.com/"
           description="AI Startup School, $30k+ in compute"
         >Y Combinator AI Stack Grantee</PortfolioRow>
@@ -82,12 +73,21 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
         <PortfolioRow href="https://bmos.ukmt.org.uk/home/bmo"
           description="Top 100 of 100k, tied 1st on UKMT Senior"
         >British Math Olympiad R2 Qualifier</PortfolioRow>
+        <PortfolioRow href="https://www.davisuwcscholars.org/"
+          description="Largest private international undergrad award"
+        >Davis UWC Scholar</PortfolioRow>
+        <PortfolioRow
+          description="$1M+ in offers"
+        >Academic Scholarships</PortfolioRow>
         <PortfolioRow href="https://conrad.spacecenter.org/"
           description="Top 5 of 5k in water"
         >NASA Conrad Challenge Global Finalist</PortfolioRow>
         <PortfolioRow href="https://nec.councilforeconed.org/"
           description="1st of 20k, Hall of Fame in macro"
         >National Economics Challenge, Regional Winner</PortfolioRow>
+        <PortfolioRow href="https://tangent.org.sg/cohorts#solvere"
+          description="Turned down $200k"
+        >Tangent Fellow</PortfolioRow>
       </ul>
     </section>
 
@@ -99,3 +99,10 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
 
   <script is:inline set:html={hillsScript}></script>
 </Base>
+
+<style is:global>
+  .home { padding-top: 56px; }
+  .home #art { margin: 30px 0 34px; }
+  .home .bio + section { margin-top: 46px; }
+  .home section:not(#writing) .d { color: #a09f99; }
+</style>
