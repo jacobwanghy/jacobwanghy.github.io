@@ -12,12 +12,17 @@ const bio = "Hey, I'm Jacob. I'm Taiwanese, grew up in Singapore, and deferred W
   <main class="home">
     <header>
       <h1>Jacob Wang</h1>
-      <ContactIcons />
+      <ContactIcons>
+        <a href="https://calendly.com/jacob-ballastgrid/30min" target="_blank" rel="noopener" aria-label="Book a call" title="Book a call">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="17" rx="2.5" />
+            <path d="M7.5 2v5M16.5 2v5M3 10h18" stroke-linecap="round" />
+          </svg>
+        </a>
+      </ContactIcons>
     </header>
     <canvas id="art" role="button" tabindex="0" aria-label="Bounce the ball on the hills. Use the left and right arrow keys to move it."></canvas>
-    <p class="bio">
-      {bio} If you want to talk, book a call with me <a href="https://calendly.com/jacob-ballastgrid/30min" style="text-decoration: underline">here</a>.
-    </p>
+    <p class="bio">{bio}</p>
 
     <section>
       <h2>projects</h2>
